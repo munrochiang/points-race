@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>捷克・奧地利夏日大冒險</title>
+<title>捷克夏日大冒險</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
@@ -153,9 +153,9 @@ body.noCty .cty{visibility:hidden}
 <div id="map"></div>
 
 <div id="hud" class="glass">
-  <div class="t">捷克・奧地利夏日大冒險</div>
+  <div class="t">捷克夏日大冒險</div>
   <div class="d"><span class="pill" id="hDay" style="background:#ff9a52">Day 1</span><span id="hDate">2027/6/30–7/14</span></div>
-  <div class="now" id="hNow">布拉格進、維也納出</div>
+  <div class="now" id="hNow">布拉格進出，捷克繞一大圈</div>
 </div>
 
 <div id="mile" class="glass" aria-live="polite"><img id="mImg" alt=""><div><div class="mt" id="mT"></div><p id="mP"></p></div></div>
@@ -188,8 +188,8 @@ body.noCty .cty{visibility:hidden}
 <div id="intro">
   <div class="ib glass">
     <div class="kick">2027 · 6/30 — 7/14</div>
-    <h1>捷克・奧地利夏日大冒險</h1>
-    <div class="sub">爸爸、媽媽、哥哥、弟弟。先飛到捷克的布拉格，坐車到克魯姆洛夫，再到奧地利自己開車繞一大圈：古堡、鹽礦滑梯、冰河、湖，還有德國的國王湖。</div>
+    <h1>捷克夏日大冒險</h1>
+    <div class="sub">爸爸、媽媽、哥哥、弟弟。飛到捷克的布拉格，先坐車到童話小鎮克魯姆洛夫泛舟，再自己開車繞北邊的山和奇岩，還會跨進德國看石橋。</div>
     <div class="stats" id="stats"></div>
     <button class="go" id="go" type="button">出發！</button>
     <div class="keys">空白鍵：暫停／播放　→：下一段　←：上一站　也可以點下面的 Day 直接跳過去</div>
@@ -197,30 +197,30 @@ body.noCty .cty{visibility:hidden}
 </div>
 
 <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
-<script src="data.js?v=prague1"></script>
-<script src="borders.js?v=prague1"></script>
-<script src="safe.js?v=prague1"></script>
+<script src="data.js?v=czech1"></script>
+<script src="borders.js?v=czech1"></script>
+<script src="safe.js?v=czech1"></script>
 <script>
 const G = window.TRIP_GEO, P = G.points, B = window.TRIP_BORDERS, SAFE = window.TRIP_SAFE || {step:150,stop:{},leg:{}};
 const CCN = {AUT:'奧地利',CZE:'捷克',DEU:'德國',SVK:'斯洛伐克',HUN:'匈牙利',SVN:'斯洛維尼亞',ITA:'義大利',CHE:'瑞士',POL:'波蘭',HRV:'克羅埃西亞',FRA:'法國'};
 // where each country name sits on the big map (kept off the route)
 const CTY_AT = {AUT:[14.3,47.12],CZE:[15.3,49.4],DEU:[12.0,48.4],SVK:[19.2,48.75],HUN:[18.2,47.05],SVN:[14.9,46.1],ITA:[12.0,46.2],CHE:[8.3,46.8],POL:[18.2,51.0],HRV:[16.4,45.5],FRA:[4.3,47.3]};
-const BEEN = new Set(['AUT','CZE','DEU']);
+const BEEN = new Set(['CZE','DEU']);
 const ctyEls = {};
 
 const DAYS = [
-  {d:1,  date:'6/30–7/1', dow:'三–四', title:'飛到布拉格、佩特任山',     c:'#ff9a52'},
-  {d:2,  date:'7/2',  dow:'五', title:'查理大橋、城堡、天文鐘',     c:'#ffd84a'},
-  {d:3,  date:'7/3',  dow:'六', title:'坐車到克魯姆洛夫、看熊',     c:'#b8e35a'},
-  {d:4,  date:'7/4',  dow:'日', title:'伏爾塔瓦河泛舟',             c:'#5fd68a'},
-  {d:5,  date:'7/5',  dow:'一', title:'林茨取車 → 湖區',            c:'#42dcd6'},
-  {d:6,  date:'7/6',  dow:'二', title:'鹽礦滑梯、冰洞、5fingers',   c:'#4fc3ff'},
-  {d:7,  date:'7/7',  dow:'三', title:'薩爾斯堡、整人噴泉',         c:'#6f9bff'},
-  {d:8,  date:'7/8',  dow:'四', title:'德國國王湖、地底鹽湖',       c:'#9b8cff'},
-  {d:9,  date:'7/9',  dow:'五', title:'老鷹城堡 → 拉姆紹',          c:'#c98cff'},
-  {d:10, date:'7/10', dow:'六', title:'7 月的冰河',                 c:'#ff86d0'},
-  {d:11, date:'7/11', dow:'日', title:'世界最大修道院圖書館',       c:'#ff7a9a'},
-  {d:12, date:'7/12', dow:'一', title:'世界遺產山區鐵道',           c:'#ff8f6b'},
+  {d:1,  date:'6/30–7/1', dow:'三–四', title:'飛到捷克、坐車到克魯姆洛夫', c:'#ff9a52'},
+  {d:2,  date:'7/2',  dow:'五', title:'伏爾塔瓦河泛舟',             c:'#ffd84a'},
+  {d:3,  date:'7/3',  dow:'六', title:'回布拉格、佩特任山',         c:'#b8e35a'},
+  {d:4,  date:'7/4',  dow:'日', title:'查理大橋、城堡、天文鐘',     c:'#5fd68a'},
+  {d:5,  date:'7/5',  dow:'一', title:'取車、人骨教堂、銀礦小鎮',   c:'#42dcd6'},
+  {d:6,  date:'7/6',  dow:'二', title:'開進巨人山',                 c:'#4fc3ff'},
+  {d:7,  date:'7/7',  dow:'三', title:'捷克最高峰雪梯峰',           c:'#6f9bff'},
+  {d:8,  date:'7/8',  dow:'四', title:'阿德什帕赫岩石城',           c:'#9b8cff'},
+  {d:9,  date:'7/9',  dow:'五', title:'特羅斯基城堡',               c:'#c98cff'},
+  {d:10, date:'7/10', dow:'六', title:'峽谷坐小船',                 c:'#ff86d0'},
+  {d:11, date:'7/11', dow:'日', title:'石拱門、德國巴斯泰石橋',     c:'#ff7a9a'},
+  {d:12, date:'7/12', dow:'一', title:'布拉格動物園',               c:'#ff8f6b'},
   {d:13, date:'7/13–14', dow:'二–三', title:'回家囉',              c:'#ffc46b'},
 ];
 
@@ -230,116 +230,101 @@ const STEPS = [
    text:'休業式那天晚上，我們搭星宇航空直飛捷克的布拉格，大約要飛 14 個小時。在飛機上睡一覺，醒來就在歐洲了。',
    fun:'捷克夏天比台灣慢 6 小時。我們一路往西追著太陽飛，這個晚上會變得特別長。'},
   {t:'fly', day:1, from:'tpe', to:'prg', label:'星宇直飛布拉格'},
-  {t:'stop', day:1, at:'prg', time:'7/1 07:35', name:'捷克・布拉格', jp:'Praha', img:'prague', zoom:12.2,
-   text:'到捷克了！這裡說捷克語，「你好」是 Ahoj，「謝謝」是 Děkuji。在布拉格我們不開車，坐計程車到飯店，先把行李寄放好。',
-   fun:'布拉格的外號是「百塔之城」，因為老城裡到處都是尖尖的高塔。'},
-  {t:'shuttle', day:1, leg:'prg>prague_hotel', label:'坐計程車到小城區的飯店'},
-  {t:'stop', day:1, at:'petrin', time:'7/1 下午', name:'佩特任山瞭望塔', jp:'Petřínská rozhledna', img:'petrin', imgs:['petrin','mirror'], zoom:15.4,
-   text:'坐登山纜車上山，山頂有一座像小艾菲爾鐵塔的瞭望塔，爬 299 階就能看到整個布拉格。旁邊還有鏡子迷宮，會把人照得又高又瘦、又矮又胖。今天早點睡，把時差調回來。',
-   fun:'這座塔是照著巴黎的艾菲爾鐵塔蓋的。它矮很多，但因為蓋在山上，塔頂的海拔跟艾菲爾鐵塔的塔頂差不多高。'},
-  {t:'toast', day:1, at:'prague_hotel', text:'今晚住：布拉格小城區（住兩晚）'},
-  // ---- Day 2
-  {t:'stop', day:2, at:'charles_bridge', time:'7/2 早上', name:'查理大橋', jp:'Karlův most', img:'charles', imgs:['charles','charles2'], zoom:16.2,
-   text:'600 多年前開始蓋的石橋，橋上站著 30 座雕像。白天橋上擠滿了人，我們一大早就去，可以安安靜靜地走過去。',
-   fun:'傳說摸一摸聖約翰雕像底下的銅牌會帶來好運，所以那一塊被摸得金光閃閃。'},
-  {t:'stop', day:2, at:'prague_castle', time:'7/2 中午', name:'布拉格城堡', jp:'Pražský hrad', img:'castle', imgs:['castle','prague2'], zoom:15.6,
-   text:'山丘上一整片的城堡，中間是尖尖的聖維特大教堂。中午 12 點在大門口有衛兵交接，還有樂隊吹號。',
-   fun:'金氏世界紀錄說它是全世界最大的古城堡建築群，差不多有 10 個足球場那麼大。'},
-  {t:'stop', day:2, at:'orloj', time:'7/2 下午', name:'老城廣場天文鐘', jp:'Pražský orloj', img:'orloj', zoom:16.4,
-   text:'600 多年前做的機械鐘。每到整點，上面的小窗戶會打開，12 位使徒的木偶一個一個走出來，旁邊的骷髏人還會拉鈴。',
-   fun:'它從 1410 年就開始走，是全世界還在運轉的天文鐘裡最老的一座。'},
-  {t:'toast', day:2, at:'prague_hotel', text:'今晚住：布拉格小城區'},
-  // ---- Day 3
-  {t:'shuttle', day:3, leg:'prague_hotel>krumlov', label:'坐接駁小巴往南到克魯姆洛夫（約 3 小時）'},
-  {t:'stop', day:3, at:'krumlov', time:'7/3 中午', name:'捷克・克魯姆洛夫', jp:'Český Krumlov', img:'krumlov', zoom:15.4,
+  {t:'stop', day:1, at:'prg', time:'7/1 07:35', name:'捷克・布拉格機場', jp:'Letiště Václava Havla Praha', img:'prague', zoom:12.2,
+   text:'到捷克了！這裡說捷克語，「你好」是 Ahoj，「謝謝」是 Děkuji。接駁小巴直接在機場接我們，往南開大約 3 小時到克魯姆洛夫，在車上再睡一下吧。',
+   fun:'布拉格的外號是「百塔之城」，因為老城裡到處都是尖尖的高塔。這趟最後幾天我們會回來好好逛。'},
+  {t:'shuttle', day:1, leg:'prg>krumlov', label:'坐接駁小巴往南到克魯姆洛夫（約 3 小時）'},
+  {t:'stop', day:1, at:'krumlov', time:'7/1 中午', name:'捷克・克魯姆洛夫', jp:'Český Krumlov', img:'krumlov', zoom:15.4,
    text:'伏爾塔瓦河在這裡彎成 S 形，把紅屋頂的老城圍起來。山上的城堡是捷克第二大的城堡，高塔可以爬上去看全城。我們住在老城裡兩晚，傍晚一日遊的人走了以後最安靜。',
    fun:'捷克用的錢不是歐元，是「克朗」。整個老城都是聯合國世界遺產。'},
-  {t:'stop', day:3, at:'krumlov', time:'7/3 下午', name:'城堡護城河裡的熊', jp:'Medvědí příkop', img:'bears', zoom:16.2,
+  {t:'stop', day:1, at:'krumlov', time:'7/1 下午', name:'城堡護城河裡的熊', jp:'Medvědí příkop', img:'bears', zoom:16.2,
    text:'城堡入口的護城河沒有水，裡面養的是真的棕熊！從石橋上往下看就看得到牠們在玩、在睡覺。',
    fun:'以前的城主說自己是義大利 Orsini 家族的親戚，Orsini 的意思就是「小熊」，所以養熊當作家族的象徵。'},
-  {t:'toast', day:3, at:'krumlov', text:'今晚住：克魯姆洛夫老城（住兩晚）'},
+  {t:'toast', day:1, at:'krumlov', text:'今晚住：克魯姆洛夫老城（住兩晚）'},
+  // ---- Day 2
+  {t:'boat', day:2, leg:'krumlov_river>zlata_koruna', label:'坐橡皮艇順著伏爾塔瓦河往下划'},
+  {t:'stop', day:2, at:'zlata_koruna', time:'7/2', name:'伏爾塔瓦河泛舟', jp:'Vltava rafting', img:'raft', zoom:14.2,
+   text:'從老城上船，從城堡底下划過去，順著河划大約 14 公里到「黃金皇冠修道院」。中間會衝過好幾個小水壩的滑道，可能會被濺得全身濕！大家都要穿救生衣，划完有接駁車載我們回老城。',
+   fun:'伏爾塔瓦河是捷克最長的河，一路流到布拉格。後天我們會站在查理大橋上看到同一條河！'},
+  {t:'toast', day:2, at:'krumlov', text:'今晚住：克魯姆洛夫老城'},
+  // ---- Day 3
+  {t:'shuttle', day:3, leg:'krumlov>prague_hotel', label:'坐接駁小巴回布拉格（約 3 小時）'},
+  {t:'stop', day:3, at:'petrin', time:'7/3 下午', name:'佩特任山瞭望塔', jp:'Petřínská rozhledna', img:'petrin', imgs:['petrin','mirror'], zoom:15.4,
+   text:'坐登山纜車上山，山頂有一座像小艾菲爾鐵塔的瞭望塔，爬 299 階就能看到整個布拉格。旁邊還有鏡子迷宮，會把人照得又高又瘦、又矮又胖。',
+   fun:'這座塔是照著巴黎的艾菲爾鐵塔蓋的。它矮很多，但因為蓋在山上，塔頂的海拔跟艾菲爾鐵塔的塔頂差不多高。'},
+  {t:'toast', day:3, at:'prague_hotel', text:'今晚住：布拉格小城區（住兩晚）'},
   // ---- Day 4
-  {t:'boat', day:4, leg:'krumlov_river>zlata_koruna', label:'坐橡皮艇順著伏爾塔瓦河往下划'},
-  {t:'stop', day:4, at:'zlata_koruna', time:'7/4', name:'伏爾塔瓦河泛舟', jp:'Vltava rafting', img:'raft', zoom:14.2,
-   text:'從老城上船，順著河划大約 14 公里到「黃金皇冠修道院」，中間會衝過好幾個小水壩的滑道，可能會被濺得全身濕！大家都要穿救生衣，划完有接駁車載我們回老城。',
-   fun:'伏爾塔瓦河是捷克最長的河，一路流到布拉格，就是查理大橋底下那條河！'},
-  {t:'toast', day:4, at:'krumlov', text:'今晚住：克魯姆洛夫老城'},
+  {t:'stop', day:4, at:'charles_bridge', time:'7/4 早上', name:'查理大橋', jp:'Karlův most', img:'charles', imgs:['charles','charles2'], zoom:16.2,
+   text:'600 多年前開始蓋的石橋，橋上站著 30 座雕像。今天是星期天，白天橋上會擠滿人，我們一大早就去，可以安安靜靜地走過去。',
+   fun:'傳說摸一摸聖約翰雕像底下的銅牌會帶來好運，所以那一塊被摸得金光閃閃。'},
+  {t:'stop', day:4, at:'prague_castle', time:'7/4 中午', name:'布拉格城堡', jp:'Pražský hrad', img:'castle', imgs:['castle','prague2'], zoom:15.6,
+   text:'山丘上一整片的城堡，中間是尖尖的聖維特大教堂。中午 12 點在大門口有衛兵交接，還有樂隊吹號。',
+   fun:'金氏世界紀錄說它是全世界最大的古城堡建築群，差不多有 10 個足球場那麼大。'},
+  {t:'stop', day:4, at:'orloj', time:'7/4 下午', name:'老城廣場天文鐘', jp:'Pražský orloj', img:'orloj', zoom:16.4,
+   text:'600 多年前做的機械鐘。每到整點，上面的小窗戶會打開，12 位使徒的木偶一個一個走出來，旁邊的骷髏人還會拉鈴。',
+   fun:'它從 1410 年就開始走，是全世界還在運轉的天文鐘裡最老的一座。'},
+  {t:'toast', day:4, at:'prague_hotel', text:'今晚住：布拉格小城區'},
   // ---- Day 5
-  {t:'shuttle', day:5, leg:'krumlov>ars', label:'坐接駁車回到奧地利的林茨'},
-  {t:'stop', day:5, at:'ars', time:'7/5 上午', name:'林茨・Ars Electronica 未來館', jp:'Ars Electronica Center', img:'ars', zoom:15.6,
-   text:'在林茨領租車，接下來就自己開車了。先逛多瑙河邊這棟玻璃大樓：裡面有機器人、人工智慧、超大的 3D 投影，很多東西都可以自己動手試。',
-   fun:'Ars Electronica 每年 9 月會在林茨辦一個科技藝術節，全世界的發明家和藝術家都會來。'},
-  {t:'drive', day:5, leg:'ars>hallstatt', label:'往南開進阿爾卑斯山的湖區'},
-  {t:'stop', day:5, at:'hallstatt', time:'7/5 傍晚', name:'哈修塔特', jp:'Hallstatt', img:'hallstatt', zoom:15.2,
-   text:'湖邊的小鎮，房子一層一層貼著山壁蓋。地方太小，鎮裡不能開車，要把車停在鎮外再走進去。中午遊客最多，我們傍晚和清晨再來逛。',
-   fun:'鎮上的墓地太小，以前會把骨頭移到「骨頭屋」，頭骨上還畫了花和主人的名字。'},
-  {t:'drive', day:5, leg:'hallstatt>obertraun', label:'到湖對岸的奧伯特勞恩'},
-  {t:'toast', day:5, at:'obertraun', text:'今晚住：奧伯特勞恩（住兩晚）'},
+  {t:'drive', day:5, leg:'prague_hotel>ossuary', label:'在布拉格領租車，往東開到庫特納霍拉'},
+  {t:'stop', day:5, at:'ossuary', time:'7/5 中午', name:'人骨教堂', jp:'Kostnice Sedlec', img:'ossuary', zoom:16.4,
+   text:'一座小教堂，裡面用好幾萬人的骨頭做裝飾：骨頭排成的花圈、盾牌，還有一盞大吊燈。聽起來很可怕，其實裡面很安靜、很特別。',
+   fun:'那盞大吊燈，用到了人身上每一種骨頭。'},
+  {t:'stop', day:5, at:'kh_mine', time:'7/5 下午', name:'庫特納霍拉・銀礦小鎮', jp:'Kutná Hora · Hrádek', img:'kh_mine', zoom:15.6,
+   text:'以前這裡挖出好多銀子，有錢的礦工蓋了屋頂像一頂頂帳篷的聖芭芭拉大教堂。旁邊的銀礦博物館可以穿上礦工的白袍、戴頭盔拿礦燈，走進 500 多年前的坑道。',
+   fun:'這裡挖出的銀子做成「布拉格格羅申」銀幣，在中世紀的歐洲很有名。'},
+  {t:'toast', day:5, at:'kh_mine', text:'今晚住：庫特納霍拉'},
   // ---- Day 6
-  {t:'drive', day:6, leg:'obertraun>salzwelten', label:'去鹽礦'},
-  {t:'stop', day:6, at:'salzwelten', time:'7/6 上午', name:'哈修塔特鹽礦', jp:'Salzwelten Hallstatt', img:'salzwelten', zoom:15.4,
-   text:'先坐纜車上山，穿上礦工的衣服走進山洞。礦坑裡有長長的木頭滑梯，以前礦工就是這樣滑到下一層的，最長的一條有 64 公尺！',
-   fun:'這是全世界最古老的鹽礦，7,000 年前就有人在這裡挖鹽了。'},
-  {t:'drive', day:6, leg:'salzwelten>obertraun', label:'回奧伯特勞恩，換坐纜車上達赫斯坦山'},
-  {t:'stop', day:6, at:'fivefingers', time:'7/6 下午', name:'巨冰洞和 5fingers', jp:'Dachstein-Rieseneishöhle · 5fingers', img:'fivefingers', imgs:['fivefingers','eishoehle'], zoom:14.2, pitch:70, view:320,
-   text:'坐纜車到半山腰，走進「巨冰洞」，洞裡一年四季都是冰，夏天也只有 0 度左右，要帶外套。再往上到 2,000 多公尺的山頂，走上像五根手指頭伸出懸崖的觀景台，腳下 400 公尺就是哈修塔特湖。',
-   fun:'五根「手指」各不一樣：有一根的地板是透明玻璃，還有一根像跳水板。'},
-  {t:'toast', day:6, at:'obertraun', text:'今晚住：奧伯特勞恩'},
+  {t:'drive', day:6, leg:'kh_mine>pec', label:'往北開進巨人山'},
+  {t:'stop', day:6, at:'pec', time:'7/6 下午', name:'巨人山・佩茨', jp:'Krkonoše · Pec pod Sněžkou', noimg:'巨人山', zoom:13.4,
+   text:'捷克最高的山區，夏天也很涼，只有十幾度到二十度。小鎮在山谷裡，旁邊就是上山的纜車站。',
+   fun:'巨人山的傳說裡住著一位山神叫「克拉科諾什」，會捉弄壞人、幫助好人。'},
+  {t:'toast', day:6, at:'pec', text:'今晚住：佩茨（巨人山，住兩晚）'},
   // ---- Day 7
-  {t:'drive', day:7, leg:'obertraun>salzburg_city', label:'往薩爾斯堡'},
-  {t:'stop', day:7, at:'salzburg', time:'7/7 中午', name:'薩爾斯堡老城', jp:'Salzburg · Festung Hohensalzburg', img:'salzburg', zoom:15,
-   text:'音樂家莫札特出生的城市。坐纜車上山頂的要塞，可以看到整個老城、河和遠方的阿爾卑斯山。',
-   fun:'這座要塞 950 年前就開始蓋，從來沒有被敵人攻下來過。'},
-  {t:'drive', day:7, leg:'salzburg_city>hellbrunn', label:'去海爾布倫宮'},
-  {t:'stop', day:7, at:'hellbrunn', time:'7/7 下午', name:'海爾布倫宮整人噴泉', jp:'Wasserspiele Hellbrunn', img:'hellbrunn', zoom:16,
-   text:'400 年前一位大主教蓋的夏天別墅。花園裡藏了好多機關，導覽員一按，水就從椅子、地板、牆壁噴出來，常常有人被噴得全身濕。',
-   fun:'有一張石頭餐桌，每張椅子都會噴水，只有大主教自己坐的那張不會。'},
-  {t:'drive', day:7, leg:'hellbrunn>salzburg_city', label:'回飯店'},
-  {t:'toast', day:7, at:'salzburg_city', text:'今晚住：薩爾斯堡（住兩晚）'},
+  {t:'stop', day:7, at:'snezka', time:'7/7', name:'雪梯峰', jp:'Sněžka 1,603 m', img:'snezka', imgs:['snezka','snezka_lift'], zoom:14, pitch:60,
+   text:'坐纜車上捷克最高的山，山頂 1,603 公尺，風很大，要帶外套。巨人山區還有好幾條夏季滑道，可以自己控制速度往下衝。',
+   fun:'山頂上剛好有一條國界：一半在捷克、一半在波蘭，可以一腳踩一個國家！'},
+  {t:'toast', day:7, at:'pec', text:'今晚住：佩茨'},
   // ---- Day 8
-  {t:'drive', day:8, leg:'salzburg_city>koenigssee', label:'越過邊界，去德國的國王湖'},
-  {t:'boat', day:8, leg:'koenigssee>bartholomae', label:'坐電動船到聖巴托洛梅'},
-  {t:'stop', day:8, at:'bartholomae', time:'7/8 上午', name:'德國・國王湖', jp:'Königssee · St. Bartholomä', img:'koenigssee', zoom:14.6, view:200,
-   text:'湖水非常乾淨，只准安靜的電動船開。船開到一半會停下來，船員吹小號，聲音撞到山壁，會傳回好幾次回音。紅色圓頂的教堂只能坐船才到得了。',
-   fun:'國王湖的電動船從 100 多年前就開始用了。'},
-  {t:'drive', day:8, leg:'koenigssee>bgd_salt', label:'坐船回來，去貝希特斯加登鹽礦'},
-  {t:'stop', day:8, at:'bgd_salt', time:'7/8 下午', name:'貝希特斯加登鹽礦', jp:'Salzbergwerk Berchtesgaden', img:'bgd_salt', zoom:15.6,
-   text:'坐小火車開進山裡，一樣有礦工滑梯，還可以坐木筏渡過地底下的鹽水湖。',
-   fun:'這座鹽礦 500 多年來一直在挖鹽，到現在還在運作。'},
-  {t:'drive', day:8, leg:'bgd_salt>salzburg_city', label:'回薩爾斯堡'},
-  {t:'toast', day:8, at:'salzburg_city', text:'今晚住：薩爾斯堡'},
+  {t:'drive', day:8, leg:'pec>adrspach', label:'往東開到阿德什帕赫'},
+  {t:'stop', day:8, at:'adrspach', time:'7/8', name:'阿德什帕赫岩石城', jp:'Adršpašské skály', img:'adrspach', imgs:['adrspach','adrspach2'], zoom:15,
+   text:'一大片高高的砂岩石柱，像一座石頭做的城市。步道在石柱中間鑽來鑽去，經過小瀑布，還有一個小湖可以坐小船。',
+   fun:'這些石柱是很久很久以前海底的沙子變成的。'},
+  {t:'toast', day:8, at:'adrspach', text:'今晚住：阿德什帕赫'},
   // ---- Day 9
-  {t:'drive', day:9, leg:'salzburg_city>hohenwerfen', label:'往南進山'},
-  {t:'stop', day:9, at:'hohenwerfen', time:'7/9 上午', name:'霍亨韋爾芬城堡老鷹秀', jp:'Burg Hohenwerfen', img:'hohenwerfen', zoom:15, view:120,
-   text:'蓋在山頭上的城堡。每天有猛禽表演，老鷹、禿鷲、貓頭鷹會從我們頭頂上飛過去。',
-   fun:'這座城堡將近 950 年前就蓋好了。'},
-  {t:'drive', day:9, leg:'hohenwerfen>ramsau', label:'翻過山到拉姆紹'},
-  {t:'toast', day:9, at:'ramsau', text:'今晚住：拉姆紹（住兩晚）'},
+  {t:'drive', day:9, leg:'adrspach>trosky', label:'往西開到波希米亞天堂'},
+  {t:'stop', day:9, at:'trosky', time:'7/9', name:'特羅斯基城堡', jp:'Hrad Trosky', img:'trosky', zoom:15,
+   text:'波希米亞天堂的地標：兩座塔樓蓋在兩根火山岩柱上，遠遠看像兩根手指頭。可以爬上比較矮的那座塔看風景。',
+   fun:'兩座塔有名字：高的叫「少女」，矮的叫「老奶奶」。'},
+  {t:'drive', day:9, leg:'trosky>turnov', label:'到圖爾諾夫'},
+  {t:'toast', day:9, at:'turnov', text:'今晚住：圖爾諾夫'},
   // ---- Day 10
-  {t:'drive', day:10, leg:'ramsau>gletscherbahn', label:'到冰河纜車站'},
-  {t:'stop', day:10, at:'hunerkogel', time:'7/10 上午', name:'達赫斯坦冰河', jp:'Dachstein Gletscher · Hunerkogel', img:'glacier', imgs:['glacier','bridge'], zoom:14, pitch:70, view:20,
-   text:'纜車直直拉上 2,700 公尺高的冰河，7 月山頂還是一片雪。可以走懸在半空中的空中步道、會晃的吊橋，還有用冰雕出來的冰宮。山上很冷，要穿外套、戴太陽眼鏡。',
-   fun:'吊橋大約 100 公尺長，下面是 400 公尺深的山谷。'},
-  {t:'drive', day:10, leg:'gletscherbahn>ramsau', label:'下山回拉姆紹'},
-  {t:'toast', day:10, at:'ramsau', text:'今晚住：拉姆紹'},
+  {t:'drive', day:10, leg:'turnov>hrensko', label:'往西北開到波希米亞瑞士'},
+  {t:'stop', day:10, at:'gorge', time:'7/10 下午', name:'峽谷坐小船', jp:'Edmundova soutěska', img:'gorge', zoom:15.6,
+   text:'在兩邊都是高高岩壁的峽谷裡坐平底小船，船夫用長竿撐船，一邊划一邊講故事。',
+   fun:'這段峽谷從 1890 年就開放坐船，到現在船夫還是用長竿撐船。'},
+  {t:'toast', day:10, at:'hrensko', text:'今晚住：赫倫斯科（住兩晚）'},
   // ---- Day 11
-  {t:'drive', day:11, leg:'ramsau>admont', label:'沿著恩斯河往東'},
-  {t:'stop', day:11, at:'admont', time:'7/11 下午', name:'阿德蒙特修道院圖書館', jp:'Stiftsbibliothek Admont', img:'admont', zoom:16,
-   text:'全世界最大的修道院圖書館，白色和金色的大廳有 70 公尺長，天花板上畫滿了畫。附近還有峽谷國家公園可以散步。',
-   fun:'書架上藏著秘密門，外表看起來跟書架一模一樣，找找看在哪裡！'},
-  {t:'toast', day:11, at:'admont', text:'今晚住：阿德蒙特'},
+  {t:'stop', day:11, at:'pravcicka', time:'7/11 上午', name:'普拉夫奇采石拱門', jp:'Pravčická brána', img:'pravcicka', zoom:15.6,
+   text:'歐洲最大的天然石拱門，寬 26 公尺，像一座石頭做的橋。從村子走山路上去大約 1 小時。',
+   fun:'電影《納尼亞傳奇：賈思潘王子》有在這裡拍。'},
+  {t:'drive', day:11, leg:'hrensko>bastei', label:'越過邊界，去德國的薩克森瑞士'},
+  {t:'stop', day:11, at:'bastei', time:'7/11 下午', name:'德國・巴斯泰石橋', jp:'Basteibrücke', img:'bastei', zoom:15.6,
+   text:'蓋在一根根石柱之間的石橋，站在橋上往下看，易北河在將近 200 公尺底下。今天是星期天，人會比較多。',
+   fun:'這座石橋 1851 年就蓋好了，比台灣第一條鐵路還早 40 年。'},
+  {t:'drive', day:11, leg:'bastei>hrensko', label:'回赫倫斯科'},
+  {t:'toast', day:11, at:'hrensko', text:'今晚住：赫倫斯科'},
   // ---- Day 12
-  {t:'drive', day:12, leg:'admont>semmering', label:'往東開回維也納附近'},
-  {t:'stop', day:12, at:'schillingblick', time:'7/12 下午', name:'塞默林鐵道', jp:'Semmeringbahn · 20-Schilling-Blick', img:'semmering', zoom:14.8, view:300,
-   text:'170 多年前蓋的山區鐵路，火車在山壁上繞來繞去，經過好多石頭拱橋和隧道。走到「20 先令觀景點」，看到的風景以前就印在奧地利的鈔票上。',
-   fun:'它是全世界第一條被列為世界遺產的鐵路。'},
-  {t:'toast', day:12, at:'semmering', text:'今晚住：塞默林'},
+  {t:'drive', day:12, leg:'hrensko>zoo', label:'往南開回布拉格'},
+  {t:'stop', day:12, at:'zoo', time:'7/12 下午', name:'布拉格動物園', jp:'Zoo Praha', img:'zoo', zoom:15.4,
+   text:'很大的動物園，有長頸鹿草原、大猩猩、大象，園區裡還有纜椅可以坐上山。',
+   fun:'這裡常被旅遊網站評為全世界最好的動物園之一。'},
+  {t:'toast', day:12, at:'zoo', text:'今晚住：布拉格動物園附近（到機場約 20 分鐘）'},
   // ---- Day 13
-  {t:'drive', day:13, leg:'semmering>vie', label:'早上出發去機場還車'},
-  {t:'stop', day:13, at:'vie', time:'7/13 中午', name:'維也納機場', jp:'Flughafen Wien', img:'vie',
-   text:'還車，搭華航直飛回台灣。',
-   fun:'回程往東飛，順著高空的西風，會比去程快大約 1 個小時。'},
-  {t:'fly', day:13, from:'vie', to:'tpe', label:'飛回台灣'},
+  {t:'drive', day:13, leg:'zoo>prg', label:'早上開去機場還車'},
+  {t:'stop', day:13, at:'prg', time:'7/13 10:40', name:'布拉格機場', jp:'Letiště Václava Havla Praha', img:'plane_starlux', zoom:12.2,
+   text:'還車，搭星宇直飛回台灣。',
+   fun:'回程大約飛 14 個半小時，下飛機時台灣是早上 7 點。'},
+  {t:'fly', day:13, from:'prg', to:'tpe', label:'飛回台灣'},
   {t:'stop', day:13, at:'tpe', time:'7/14 早上', name:'回到家了！', jp:'Home', img:'plane_home', zoom:11, last:true,
    text:'', fun:'你最喜歡哪一站？'},
 ];
@@ -361,7 +346,7 @@ const dayOf = d => DAYS[d-1];
 const km = n => Math.round(n).toLocaleString('en-US');
 const totals = {drive:0, shuttle:0, boat:0, fly:0};
 STEPS.forEach(s=>{ if(!s.path) return; if(s.t in totals) totals[s.t]+=s.path.L; else totals.drive+=s.path.L; });
-STEPS[STEPS.length-1].text = `這趟我們自己開車大約 ${km(totals.drive)} 公里，坐接駁車 ${km(totals.shuttle)} 公里，坐船和橡皮艇 ${km(totals.boat)} 公里，飛了大約 ${km(totals.fly)} 公里。住了 7 個不同的地方，走過捷克、奧地利、德國 3 個國家。`;
+STEPS[STEPS.length-1].text = `這趟我們自己開車大約 ${km(totals.drive)} 公里，坐接駁車 ${km(totals.shuttle)} 公里，坐船和橡皮艇 ${km(totals.boat)} 公里，飛了大約 ${km(totals.fly)} 公里。住了 7 個不同的地方，走過捷克、德國 2 個國家。`;
 document.getElementById('stats').innerHTML = [
   ['12','晚 住在歐洲'],[km(totals.drive),'公里 自己開車'],[km(totals.shuttle),'公里 坐接駁車'],[km(totals.boat),'公里 坐船泛舟'],[km(totals.fly),'公里 飛行']
 ].map(([b,s])=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
