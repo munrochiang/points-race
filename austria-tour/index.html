@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
 <style>
 /* Layout: full-bleed 3D map; frosted HUD top-left, day strip along the bottom, a white postcard slides in at each stop. */
 :root{
@@ -109,6 +109,23 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 .maplibregl-ctrl-attrib{font-size:10px}
 .maplibregl-ctrl-bottom-right{bottom:70px}
 
+/* country names on the map, Europe locator */
+.cty{font-family:var(--display);font-size:18px;letter-spacing:.14em;color:#fff;white-space:nowrap;pointer-events:none;text-shadow:0 0 2px #000,0 0 6px rgba(0,0,0,.85),0 2px 3px rgba(0,0,0,.6)}
+.cty.on{color:var(--lamp);font-size:24px}
+body.noCty .cty{visibility:hidden}
+#loc{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));width:220px;padding:8px 8px 6px;border-radius:12px;pointer-events:none}
+#loc .m{position:relative}
+#loc svg{display:block;width:100%;height:auto}
+#loc .land{fill:#33445a;stroke:rgba(255,255,255,.28);stroke-width:.6;vector-effect:non-scaling-stroke}
+#loc .been{fill:#4f6a8c}
+#loc .here{fill:var(--lamp)}
+#loc .rt{fill:none;stroke:#fff;stroke-width:1.3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#locDot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px #fff}
+#locDot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid #ff4d4d;animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{from{transform:scale(.4);opacity:1}to{transform:scale(1.3);opacity:0}}
+#loc .cap{margin-top:5px;font-size:12px;color:#c9d6e4;text-align:center}
+#loc .cap b{font-family:var(--display);font-weight:400;font-size:17px;color:#fff;margin-left:4px}
+
 @media (max-width:760px){
   #card{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));top:auto;bottom:calc(128px + env(safe-area-inset-bottom,0px));width:auto;max-height:calc(100% - 230px)}
   #card.out{transform:translateY(calc(100% + 90px))}
@@ -122,8 +139,14 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
   #ctl{justify-content:center}
   #toast{bottom:190px}
   .maplibregl-ctrl-bottom-right{bottom:132px}
+  #hud{max-width:calc(100vw - 32px - 128px)}
+  #loc{left:auto;right:max(10px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));bottom:auto;width:120px;padding:6px 6px 4px}
+  #loc .cap{font-size:10px}
+  #loc .cap b{font-size:13px;margin-left:2px}
+  .cty{font-size:14px}
+  .cty.on{font-size:19px}
 }
-@media (prefers-reduced-motion:reduce){#card,#mile,#toast{transition:none}}
+@media (prefers-reduced-motion:reduce){#card,#mile,#toast{transition:none}#locDot::after{animation:none}}
 </style>
 </head>
 <body>
@@ -137,6 +160,7 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 
 <div id="mile" class="glass" aria-live="polite"><img id="mImg" alt=""><div><div class="mt" id="mT"></div><p id="mP"></p></div></div>
 <div id="toast" class="glass"><svg viewBox="0 0 24 24"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg><span id="tTx"></span></div>
+<div id="loc" class="glass" hidden><div class="m"><svg id="locSvg" aria-label="我們在歐洲的位置"></svg><div id="locDot" hidden></div></div><div class="cap" id="locCap"></div></div>
 
 <aside id="card" class="out" aria-live="polite">
   <figure class="ph" id="cPh"><img id="cImg" alt=""><span class="note" id="cNote" hidden>示意照片</span><div class="noimg" id="cNo" hidden></div><div class="dots" id="cDots" hidden></div><figcaption id="cCredit"></figcaption></figure>
@@ -172,10 +196,16 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
   </div>
 </div>
 
-<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 <script src="data.js"></script>
+<script src="borders.js"></script>
 <script>
-const G = window.TRIP_GEO, P = G.points;
+const G = window.TRIP_GEO, P = G.points, B = window.TRIP_BORDERS;
+const CCN = {AUT:'奧地利',CZE:'捷克',DEU:'德國',SVK:'斯洛伐克',HUN:'匈牙利',SVN:'斯洛維尼亞',ITA:'義大利',CHE:'瑞士',POL:'波蘭',HRV:'克羅埃西亞',FRA:'法國'};
+// where each country name sits on the big map (kept off the route)
+const CTY_AT = {AUT:[14.3,47.12],CZE:[15.3,49.4],DEU:[12.0,48.4],SVK:[19.2,48.75],HUN:[18.2,47.05],SVN:[14.9,46.1],ITA:[12.0,46.2],CHE:[8.3,46.8],POL:[18.2,51.0],HRV:[16.4,45.5],FRA:[4.3,47.3]};
+const BEEN = new Set(['AUT','CZE','DEU']);
+const ctyEls = {};
 
 const DAYS = [
   {d:1,  date:'6/30–7/1', dow:'三–四', title:'飛到維也納、多瑙河谷',     c:'#ff9a52'},
@@ -334,20 +364,27 @@ const map = new maplibregl.Map({
   style:{
     version:8,
     sources:{
+      // one even-toned Sentinel-2 mosaic for every zoom; the sharper Esri mosaic fades in only for close-ups
+      s2:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:14,
+          attribution:'<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless 2023</a> © EOX IT Services GmbH（含修改過的 Copernicus Sentinel 資料）'},
       sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,
-           attribution:'衛星圖 © Esri, Maxar, Earthstar Geographics'},
+           attribution:'近景衛星圖 © Esri, Maxar, Earthstar Geographics'},
       dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,maxzoom:14,encoding:'terrarium',
            attribution:'地形 Mapzen / AWS Terrain Tiles'}
     },
     layers:[
-      {id:'bg',type:'background',paint:{'background-color':'#0b1524'}},
-      {id:'sat',type:'raster',source:'sat',paint:{...SUMMER}}
+      {id:'bg',type:'background',paint:{'background-color':'#2f3b36'}},
+      {id:'s2',type:'raster',source:'s2',maxzoom:14.6},
+      {id:'sat',type:'raster',source:'sat',minzoom:12.6,paint:{...SUMMER,'raster-opacity':['interpolate',['linear'],['zoom'],12.8,0,13.8,1]}}
     ],
     terrain:{source:'dem',exaggeration:1.45},
     sky:{'sky-color':'#6fa3d8','horizon-color':'#e4edf6','fog-color':'#eef3f8','sky-horizon-blend':0.5,'horizon-fog-blend':0.25,'fog-ground-blend':0.93,
          'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,6,0.6,9,0]}
   }
 });
+// north always up: no rotating by mouse, touch or keyboard
+map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
+map.on('zoom',()=>{ const z=map.getZoom(); document.body.classList.toggle('noCty', z<4.3||z>10.8); });
 
 const FC = f => ({type:'FeatureCollection',features:f});
 const feat = (s,coords) => ({type:'Feature',properties:{c:dayOf(s.day).c,k:s.t},geometry:{type:'LineString',coordinates:coords}});
@@ -356,15 +393,23 @@ function setDone(extra){ const src=map.getSource('done'); if(src) src.setData(FC
 
 map.once('style.load',()=>{
   if(USE_GLOBE){ try{ map.setProjection({type:'globe'}); }catch(e){} }
+  // keep the credits folded behind the (i) button so they don't cover the map
+  map.once('idle',()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
+  map.addSource('borders',{type:'geojson',attribution:'國界 Natural Earth',data:{type:'Feature',properties:{},geometry:{type:'MultiLineString',coordinates:B.lines}}});
+  map.addLayer({id:'bd-case',type:'line',source:'borders',layout:{'line-join':'round'},paint:{'line-color':'#000','line-opacity':0.45,'line-width':['interpolate',['linear'],['zoom'],3,2,8,5,12,7]}});
+  map.addLayer({id:'bd',type:'line',source:'borders',layout:{'line-join':'round'},paint:{'line-color':'#ffe08a','line-width':['interpolate',['linear'],['zoom'],3,1,8,2.2,12,3],'line-dasharray':[3,2]}});
   const all = STEPS.filter(s=>s.path).map(s=>feat(s,s.path.coords));
   map.addSource('all',{type:'geojson',data:FC(all)});
+  map.addSource('next',{type:'geojson',data:FC([])});
   map.addSource('done',{type:'geojson',data:FC([]),lineMetrics:false});
   map.addLayer({id:'all-g',type:'line',source:'all',filter:['!=',['get','k'],'fly'],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffffff','line-opacity':0.45,'line-width':['interpolate',['linear'],['zoom'],5,1.2,12,3]}});
   map.addLayer({id:'all-a',type:'line',source:'all',filter:['==',['get','k'],'fly'],paint:{'line-color':'#ffffff','line-opacity':0.5,'line-width':1.6,'line-dasharray':[2,2]}});
   map.addLayer({id:'done-glow',type:'line',source:'done',filter:['!=',['get','k'],'fly'],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':['get','c'],'line-width':['interpolate',['linear'],['zoom'],5,6,12,16],'line-blur':8,'line-opacity':0.55}});
   map.addLayer({id:'done-g',type:'line',source:'done',filter:['!=',['get','k'],'fly'],layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':['get','c'],'line-width':['interpolate',['linear'],['zoom'],5,2.4,12,5.5]}});
   map.addLayer({id:'done-a',type:'line',source:'done',filter:['==',['get','k'],'fly'],paint:{'line-color':['get','c'],'line-width':2.6,'line-dasharray':[2,1.4]}});
+  map.addLayer({id:'next',type:'line',source:'next',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':['get','c'],'line-width':4,'line-dasharray':[1,1.3]}});
   addMarkers();
+  Object.entries(CTY_AT).forEach(([k,p])=>{ const el=document.createElement('div'); el.className='cty'; el.textContent=CCN[k]; ctyEls[k]=el; new maplibregl.Marker({element:el}).setLngLat(p).addTo(map); });
   map.jumpTo(isPhone()?{center:[68,45],zoom:1.5,pitch:10,bearing:0,padding:{top:0,left:0,right:0,bottom:Math.round(innerHeight*.5)}}
                       :{center:[70,42],zoom:2.6,pitch:20,bearing:0,padding:{top:0,left:Math.min(620,innerWidth*.45),right:0,bottom:80}});
 });
@@ -420,6 +465,32 @@ function hud(i){
   Object.entries(mkEls).forEach(([j,el])=>el.classList.toggle('cur',+j===i));
 }
 
+/* ---------- Europe locator ---------- */
+const [bx0,by0,bx1,by1]=B.box, merc=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360))*180/Math.PI;
+const LW=bx1-bx0, LH=merc(by1)-merc(by0);
+const pj=p=>[p[0]-bx0, merc(by1)-merc(p[1])];
+const pts=r=>r.map(p=>pj(p).map(v=>v.toFixed(2)).join(' ')).join('L');
+const locSvg=$('locSvg'), locDot=$('locDot');
+locSvg.setAttribute('viewBox',`0 0 ${LW} ${LH.toFixed(2)}`);
+locSvg.innerHTML = B.inset.map(c=>`<path class="land${BEEN.has(c.c)?' been':''}" data-c="${c.c}" d="${c.r.map(r=>'M'+pts(r)+'Z').join('')}"/>`).join('')
+  + `<path class="rt" d="${STEPS.filter(s=>s.path&&s.t!=='fly').map(s=>'M'+pts(s.path.coords.filter((_,i,a)=>i%4===0||i===a.length-1))).join('')}"/>`;
+let locCC, locCap;
+function setLoc(pos,cc,name){
+  if(pos && pos[0]>=bx0 && pos[0]<=bx1 && pos[1]>=by0 && pos[1]<=by1){ const [x,y]=pj(pos); locDot.style.left=(x/LW*100)+'%'; locDot.style.top=(y/LH*100)+'%'; locDot.hidden=false; }
+  else locDot.hidden=true;
+  if(cc!==locCC){
+    locCC=cc;
+    locSvg.querySelectorAll('.here').forEach(e=>e.classList.remove('here'));
+    if(cc) locSvg.querySelector(`[data-c="${cc}"]`)?.classList.add('here');
+    Object.entries(ctyEls).forEach(([k,el])=>el.classList.toggle('on',k===cc));
+  }
+  const cap=name||CCN[cc]||'';
+  if(cap!==locCap){ locCap=cap; $('locCap').innerHTML=cap?`現在在<b>${cap}</b>`:''; }
+}
+// which country a route is in at fraction f of its length
+function ccAt(s,f){ const ch=B.legCC[s.leg]; if(!ch) return null; let c=ch[0][1]; for(const [ff,k] of ch) if(f>=ff) c=k; return c; }
+const crosses = s => (B.legCC[s.leg]||[]).length>1;
+
 /* ---------- playback state ---------- */
 let gen=0, raf=0, paused=false, auto=true, speed=1, skip=false, cur=0, continueFn=null;
 const isPhone=()=>innerWidth<=760;
@@ -440,22 +511,35 @@ function cam(s){
 const dur = s => s.t==='fly' ? (s.path.L>5000?18000:s.path.L>1000?15000:9000) : s.t==='train' ? 28000 : s.t==='boat' ? Math.max(9000,s.path.L*900) : Math.min(30000,Math.max(5500,s.path.L*115));
 const flyZoom = (s,p) => { const zEnd=8, zMid=s.path.L>5000?2.3:s.path.L>1000?3.7:5.8; return zEnd-(zEnd-zMid)*Math.sin(Math.PI*p); };
 
+// zoomed-out look at the whole leg with borders and country names, before diving in
+async function overview(s,my){
+  const cs=s.path.coords, b=new maplibregl.LngLatBounds(cs[0],cs[0]); cs.forEach(p=>b.extend(p));
+  map.getSource('next')?.setData(FC([feat(s,cs)]));
+  setLoc(cs[0],ccAt(s,0));
+  await flyAwait({center:b.getCenter(),zoom:isPhone()?5.2:6.3,pitch:15,bearing:0,duration:2800,padding:padMove()});
+  if(my!==gen) return;
+  let left=2600; await loop(dt=>{ if(skip) return true; if(!paused) left-=dt*speed; return left<=0; });
+}
+
 async function runPath(s,my){
   const c=cam(s), path=s.path, D=dur(s);
-  const start=path.coords[0], b0=brg(start,at(path,c.look).p);
+  const start=path.coords[0];
   hideCard();
-  await flyAwait({center:start,zoom:s.t==='fly'?8:c.zoom,pitch:c.pitch,bearing:b0,duration:2200,padding:padMove()});
+  const wide = s.t!=='fly' && (path.L>=30 || crosses(s));
+  if(wide){ await overview(s,my); if(my!==gen) return; }
+  await flyAwait({center:start,zoom:s.t==='fly'?8:c.zoom,pitch:c.pitch,bearing:0,duration:wide?3200:2200,padding:padMove()});
+  map.getSource('next')?.setData(FC([]));
   if(my!==gen) return;
   setVehicle(s,start);
-  let p=0,b=b0,frame=0; skip=false;
+  let p=0,frame=0; skip=false;
   await loop(dt=>{
     if(skip) p=1; else if(paused) return false; else p=Math.min(1,p+dt*speed/D);
     const sNow=p*path.L, {p:pos,i}=at(path,sNow);
     const ahead = sNow+c.look<path.L ? at(path,sNow+c.look).p : null;
     const tb = ahead? brg(pos,ahead) : brg(path.coords[Math.max(0,path.coords.length-3)],path.coords[path.coords.length-1]);
-    const diff=((tb-b+540)%360)-180; b=(b+diff*Math.min(1,dt/(s.t==='fly'?1100:750))+360)%360;
-    map.jumpTo({center:pos,bearing:b,pitch:c.pitch,zoom:s.t==='fly'?flyZoom(s,p):c.zoom});
+    map.jumpTo({center:pos,bearing:0,pitch:c.pitch,zoom:s.t==='fly'?flyZoom(s,p):c.zoom});
     vehicle.setLngLat(pos).setRotation(tb);
+    if(s.t==='fly') setLoc(pos,null,'飛機上'); else setLoc(pos,ccAt(s,p));
     if(frame++%2===0||p>=1) setDone(feat(s,path.coords.slice(0,i+1).concat([pos])));
     if(s.miles) s.miles.forEach(m=>{ const on=Math.abs(p-m.f)<m.span/2; if(on&&!m.on){showMile(m);} if(!on&&m.on){hideMile();} m.on=on; });
     return p>=1;
@@ -467,9 +551,9 @@ async function runPath(s,my){
 
 async function showStop(s,i,my){
   vehicle.remove();
-  const z=s.zoom||14.6;
-  const b0 = s.view ?? (map.getBearing()+35)%360;
-  await flyAwait({center:P[s.at],zoom:z,pitch:s.pitch||64,bearing:b0,duration:3200,padding:padCard()});
+  const z=s.zoom||14.6, p0=s.pitch||62;
+  setLoc(P[s.at], B.ptCC[s.at], s.at==='tpe'?'台灣':null);
+  await flyAwait({center:P[s.at],zoom:z,pitch:p0,bearing:0,duration:3200,padding:padCard()});
   if(my!==gen) return;
   renderCard(s,i);
   let left=auto?16000:Infinity, touching=false, t=0;
@@ -477,7 +561,8 @@ async function showStop(s,i,my){
   await new Promise(res=>{
     continueFn=res;
     loop(dt=>{
-      if(!paused && !touching){ t+=dt; map.setBearing(s.view!=null ? b0+22*Math.sin(t/4200) : map.getBearing()+dt*0.0035); }
+      // north stays up; a slow tilt keeps the 3D terrain alive
+      if(!paused && !touching){ t+=dt; map.setPitch(p0-7+7*Math.cos(t/2600)); }
       if(!paused && auto && !s.last){ left-=dt*speed; $('cNext').style.setProperty('--auto',Math.max(0,100-left/160)+'%'); if(left<=0){res();return true;} }
       return false;
     });
@@ -493,7 +578,8 @@ async function showToast(s,my){
 
 async function runFrom(k){
   const my=++gen; cancelAnimationFrame(raf); continueFn=null; skip=false;
-  hideCard(); hideMile(); toastEl.classList.remove('show'); vehicle.remove();
+  hideCard(); hideMile(); toastEl.classList.remove('show'); vehicle.remove(); $('loc').hidden=false;
+  map.getSource('next')?.setData(FC([]));
   done=STEPS.slice(0,k).filter(s=>s.path).map(s=>feat(s,s.path.coords)); setDone();
   for(let i=k;i<STEPS.length;i++){
     if(my!==gen) return;
