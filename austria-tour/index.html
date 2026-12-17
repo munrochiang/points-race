@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>奧地利夏日大冒險</title>
+<title>捷克・奧地利夏日大冒險</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
@@ -94,11 +94,11 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 #intro[hidden]{display:none}
 .ib{max-width:560px;width:100%;padding:28px 28px 24px;border-radius:22px;text-align:left}
 .ib .kick{font-size:13px;letter-spacing:.18em;color:var(--lamp)}
-.ib h1{margin:6px 0 4px;font-family:var(--display);font-weight:400;font-size:clamp(34px,7vw,52px);line-height:1.05;letter-spacing:.04em}
+.ib h1{text-wrap:balance;margin:6px 0 4px;font-family:var(--display);font-weight:400;font-size:clamp(34px,7vw,52px);line-height:1.05;letter-spacing:.04em}
 .ib .sub{color:#c9d6e4;font-size:15px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}
-.stat{padding:10px 10px 9px;border-radius:12px;background:rgba(255,255,255,.07)}
-.stat b{display:block;font-family:var(--display);font-weight:400;font-size:24px;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:20px 0}
+.stat{padding:10px 8px 9px;border-radius:12px;background:rgba(255,255,255,.07)}
+.stat b{display:block;font-family:var(--display);font-weight:400;font-size:21px;font-variant-numeric:tabular-nums}
 .stat small{font-size:12px;color:#b7c5d6}
 .go{width:100%;height:56px;border-radius:14px;background:var(--lamp);color:#0b1524;font-family:var(--display);font-size:22px;letter-spacing:.1em}
 .keys{margin-top:12px;font-size:12px;color:#9fb0c4}
@@ -132,7 +132,7 @@ body.noCty .cty{visibility:hidden}
   .ph{aspect-ratio:16/8}
   #cName{font-size:22px}
   #cText{font-size:15px}
-  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(3,1fr)}
   .cb .lbl{display:none}
   #strip{flex-direction:column;align-items:stretch;gap:8px}
   #ctl{justify-content:center}
@@ -153,9 +153,9 @@ body.noCty .cty{visibility:hidden}
 <div id="map"></div>
 
 <div id="hud" class="glass">
-  <div class="t">奧地利夏日大冒險</div>
+  <div class="t">捷克・奧地利夏日大冒險</div>
   <div class="d"><span class="pill" id="hDay" style="background:#ff9a52">Day 1</span><span id="hDate">2027/6/30–7/14</span></div>
-  <div class="now" id="hNow">開車繞奧地利和捷克一大圈</div>
+  <div class="now" id="hNow">布拉格進、維也納出</div>
 </div>
 
 <div id="mile" class="glass" aria-live="polite"><img id="mImg" alt=""><div><div class="mt" id="mT"></div><p id="mP"></p></div></div>
@@ -188,8 +188,8 @@ body.noCty .cty{visibility:hidden}
 <div id="intro">
   <div class="ib glass">
     <div class="kick">2027 · 6/30 — 7/14</div>
-    <h1>奧地利夏日大冒險</h1>
-    <div class="sub">爸爸、媽媽、哥哥、弟弟。飛到維也納，開車繞奧地利和捷克一大圈：古堡、鹽礦滑梯、冰河、湖，還有德國的國王湖。</div>
+    <h1>捷克・奧地利夏日大冒險</h1>
+    <div class="sub">爸爸、媽媽、哥哥、弟弟。先飛到捷克的布拉格，坐車到克魯姆洛夫，再到奧地利自己開車繞一大圈：古堡、鹽礦滑梯、冰河、湖，還有德國的國王湖。</div>
     <div class="stats" id="stats"></div>
     <button class="go" id="go" type="button">出發！</button>
     <div class="keys">空白鍵：暫停／播放　→：下一段　←：上一站　也可以點下面的 Day 直接跳過去</div>
@@ -197,9 +197,9 @@ body.noCty .cty{visibility:hidden}
 </div>
 
 <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
-<script src="data.js"></script>
-<script src="borders.js"></script>
-<script src="safe.js"></script>
+<script src="data.js?v=prague1"></script>
+<script src="borders.js?v=prague1"></script>
+<script src="safe.js?v=prague1"></script>
 <script>
 const G = window.TRIP_GEO, P = G.points, B = window.TRIP_BORDERS, SAFE = window.TRIP_SAFE || {step:150,stop:{},leg:{}};
 const CCN = {AUT:'奧地利',CZE:'捷克',DEU:'德國',SVK:'斯洛伐克',HUN:'匈牙利',SVN:'斯洛維尼亞',ITA:'義大利',CHE:'瑞士',POL:'波蘭',HRV:'克羅埃西亞',FRA:'法國'};
@@ -209,11 +209,11 @@ const BEEN = new Set(['AUT','CZE','DEU']);
 const ctyEls = {};
 
 const DAYS = [
-  {d:1,  date:'6/30–7/1', dow:'三–四', title:'飛到維也納、多瑙河谷',     c:'#ff9a52'},
-  {d:2,  date:'7/2',  dow:'五', title:'往北開進捷克',               c:'#ffd84a'},
-  {d:3,  date:'7/3',  dow:'六', title:'城堡的熊、河上泛舟',         c:'#b8e35a'},
-  {d:4,  date:'7/4',  dow:'日', title:'林茨未來館',                 c:'#5fd68a'},
-  {d:5,  date:'7/5',  dow:'一', title:'進入阿爾卑斯湖區',           c:'#42dcd6'},
+  {d:1,  date:'6/30–7/1', dow:'三–四', title:'飛到布拉格、佩特任山',     c:'#ff9a52'},
+  {d:2,  date:'7/2',  dow:'五', title:'查理大橋、城堡、天文鐘',     c:'#ffd84a'},
+  {d:3,  date:'7/3',  dow:'六', title:'坐車到克魯姆洛夫、看熊',     c:'#b8e35a'},
+  {d:4,  date:'7/4',  dow:'日', title:'伏爾塔瓦河泛舟',             c:'#5fd68a'},
+  {d:5,  date:'7/5',  dow:'一', title:'林茨取車 → 湖區',            c:'#42dcd6'},
   {d:6,  date:'7/6',  dow:'二', title:'鹽礦滑梯、冰洞、5fingers',   c:'#4fc3ff'},
   {d:7,  date:'7/7',  dow:'三', title:'薩爾斯堡、整人噴泉',         c:'#6f9bff'},
   {d:8,  date:'7/8',  dow:'四', title:'德國國王湖、地底鹽湖',       c:'#9b8cff'},
@@ -226,41 +226,51 @@ const DAYS = [
 
 const STEPS = [
   // ---- Day 1
-  {t:'stop', day:1, at:'tpe', time:'6/30 23:55', name:'桃園機場', jp:'Taoyuan International Airport', img:'plane_out', zoom:12.5,
-   text:'休業式那天晚上，我們搭華航直飛奧地利的維也納，大約要飛 13 個半小時。在飛機上睡一覺，醒來就在歐洲了。',
-   fun:'奧地利夏天比台灣慢 6 小時。我們一路往西追著太陽飛，這個晚上會變得特別長。'},
-  {t:'fly', day:1, from:'tpe', to:'vie', label:'華航直飛維也納'},
-  {t:'stop', day:1, at:'vie', time:'7/1 07:35', name:'維也納機場', jp:'Flughafen Wien', img:'vie',
-   text:'到奧地利了！這裡說德語，「你好」是 Hallo，「謝謝」是 Danke。在機場領租車，這次開車跟台灣一樣靠右邊開。',
-   fun:'奧地利國旗是紅、白、紅。傳說一位公爵打完仗，白衣服被血染紅，只有腰帶的地方還是白的。'},
-  {t:'drive', day:1, leg:'vie>duernstein', label:'沿著多瑙河往西'},
-  {t:'stop', day:1, at:'duernstein', time:'7/1 中午', name:'瓦豪河谷・杜恩斯坦', jp:'Dürnstein, Wachau', img:'duernstein',
-   text:'多瑙河兩岸都是葡萄園和杏桃樹，山頂上有一座古堡廢墟，爬 20–30 分鐘的山路就能上去看整條河。今晚住這裡，早點睡，把時差調回來。',
-   fun:'800 多年前，英國的「獅心王」理查一世打完仗回家的路上，被抓來關在這座城堡裡。'},
+  {t:'stop', day:1, at:'tpe', time:'6/30 23:40', name:'桃園機場', jp:'Taoyuan International Airport', img:'plane_starlux', zoom:12.5,
+   text:'休業式那天晚上，我們搭星宇航空直飛捷克的布拉格，大約要飛 14 個小時。在飛機上睡一覺，醒來就在歐洲了。',
+   fun:'捷克夏天比台灣慢 6 小時。我們一路往西追著太陽飛，這個晚上會變得特別長。'},
+  {t:'fly', day:1, from:'tpe', to:'prg', label:'星宇直飛布拉格'},
+  {t:'stop', day:1, at:'prg', time:'7/1 07:35', name:'捷克・布拉格', jp:'Praha', img:'prague', zoom:12.2,
+   text:'到捷克了！這裡說捷克語，「你好」是 Ahoj，「謝謝」是 Děkuji。在布拉格我們不開車，坐計程車到飯店，先把行李寄放好。',
+   fun:'布拉格的外號是「百塔之城」，因為老城裡到處都是尖尖的高塔。'},
+  {t:'shuttle', day:1, leg:'prg>prague_hotel', label:'坐計程車到小城區的飯店'},
+  {t:'stop', day:1, at:'petrin', time:'7/1 下午', name:'佩特任山瞭望塔', jp:'Petřínská rozhledna', img:'petrin', imgs:['petrin','mirror'], zoom:15.4,
+   text:'坐登山纜車上山，山頂有一座像小艾菲爾鐵塔的瞭望塔，爬 299 階就能看到整個布拉格。旁邊還有鏡子迷宮，會把人照得又高又瘦、又矮又胖。今天早點睡，把時差調回來。',
+   fun:'這座塔是照著巴黎的艾菲爾鐵塔蓋的。它矮很多，但因為蓋在山上，塔頂的海拔跟艾菲爾鐵塔的塔頂差不多高。'},
+  {t:'toast', day:1, at:'prague_hotel', text:'今晚住：布拉格小城區（住兩晚）'},
   // ---- Day 2
-  {t:'drive', day:2, leg:'duernstein>krumlov', label:'往北開，越過邊界進入捷克'},
-  {t:'stop', day:2, at:'krumlov', time:'7/2 下午', name:'捷克・克魯姆洛夫', jp:'Český Krumlov', img:'krumlov', zoom:15.4,
+  {t:'stop', day:2, at:'charles_bridge', time:'7/2 早上', name:'查理大橋', jp:'Karlův most', img:'charles', imgs:['charles','charles2'], zoom:16.2,
+   text:'600 多年前開始蓋的石橋，橋上站著 30 座雕像。白天橋上擠滿了人，我們一大早就去，可以安安靜靜地走過去。',
+   fun:'傳說摸一摸聖約翰雕像底下的銅牌會帶來好運，所以那一塊被摸得金光閃閃。'},
+  {t:'stop', day:2, at:'prague_castle', time:'7/2 中午', name:'布拉格城堡', jp:'Pražský hrad', img:'castle', imgs:['castle','prague2'], zoom:15.6,
+   text:'山丘上一整片的城堡，中間是尖尖的聖維特大教堂。中午 12 點在大門口有衛兵交接，還有樂隊吹號。',
+   fun:'金氏世界紀錄說它是全世界最大的古城堡建築群，差不多有 10 個足球場那麼大。'},
+  {t:'stop', day:2, at:'orloj', time:'7/2 下午', name:'老城廣場天文鐘', jp:'Pražský orloj', img:'orloj', zoom:16.4,
+   text:'600 多年前做的機械鐘。每到整點，上面的小窗戶會打開，12 位使徒的木偶一個一個走出來，旁邊的骷髏人還會拉鈴。',
+   fun:'它從 1410 年就開始走，是全世界還在運轉的天文鐘裡最老的一座。'},
+  {t:'toast', day:2, at:'prague_hotel', text:'今晚住：布拉格小城區'},
+  // ---- Day 3
+  {t:'shuttle', day:3, leg:'prague_hotel>krumlov', label:'坐接駁小巴往南到克魯姆洛夫（約 3 小時）'},
+  {t:'stop', day:3, at:'krumlov', time:'7/3 中午', name:'捷克・克魯姆洛夫', jp:'Český Krumlov', img:'krumlov', zoom:15.4,
    text:'伏爾塔瓦河在這裡彎成 S 形，把紅屋頂的老城圍起來。山上的城堡是捷克第二大的城堡，高塔可以爬上去看全城。我們住在老城裡兩晚，傍晚一日遊的人走了以後最安靜。',
    fun:'捷克用的錢不是歐元，是「克朗」。整個老城都是聯合國世界遺產。'},
-  {t:'toast', day:2, at:'krumlov', text:'今晚住：克魯姆洛夫老城（住兩晚）'},
-  // ---- Day 3
-  {t:'stop', day:3, at:'krumlov', time:'7/3 上午', name:'城堡護城河裡的熊', jp:'Medvědí příkop', img:'bears', zoom:16.2, view:40,
+  {t:'stop', day:3, at:'krumlov', time:'7/3 下午', name:'城堡護城河裡的熊', jp:'Medvědí příkop', img:'bears', zoom:16.2,
    text:'城堡入口的護城河沒有水，裡面養的是真的棕熊！從石橋上往下看就看得到牠們在玩、在睡覺。',
    fun:'以前的城主說自己是義大利 Orsini 家族的親戚，Orsini 的意思就是「小熊」，所以養熊當作家族的象徵。'},
-  {t:'boat', day:3, leg:'krumlov_river>zlata_koruna', label:'坐橡皮艇順著伏爾塔瓦河往下划'},
-  {t:'stop', day:3, at:'zlata_koruna', time:'7/3 下午', name:'伏爾塔瓦河泛舟', jp:'Vltava rafting', img:'raft', zoom:14.2,
-   text:'從老城上船，順著河划大約 14 公里到「黃金皇冠修道院」，中間會衝過好幾個小水壩的滑道，可能會被濺得全身濕！大家都要穿救生衣，划完有接駁車載我們回老城。',
-   fun:'伏爾塔瓦河是捷克最長的河，一路流到首都布拉格。'},
-  {t:'toast', day:3, at:'krumlov', text:'今晚住：克魯姆洛夫老城'},
+  {t:'toast', day:3, at:'krumlov', text:'今晚住：克魯姆洛夫老城（住兩晚）'},
   // ---- Day 4
-  {t:'drive', day:4, leg:'krumlov>ars', label:'回到奧地利，往林茨'},
-  {t:'stop', day:4, at:'ars', time:'7/4 上午', name:'林茨・Ars Electronica 未來館', jp:'Ars Electronica Center', img:'ars', zoom:15.6,
-   text:'多瑙河邊的一棟玻璃大樓，晚上外牆會變換顏色。裡面有機器人、人工智慧、超大的 3D 投影，很多東西都可以自己動手試。',
-   fun:'Ars Electronica 每年 9 月會在林茨辦一個科技藝術節，全世界的發明家和藝術家都會來。'},
-  {t:'toast', day:4, at:'ars', text:'今晚住：林茨'},
+  {t:'boat', day:4, leg:'krumlov_river>zlata_koruna', label:'坐橡皮艇順著伏爾塔瓦河往下划'},
+  {t:'stop', day:4, at:'zlata_koruna', time:'7/4', name:'伏爾塔瓦河泛舟', jp:'Vltava rafting', img:'raft', zoom:14.2,
+   text:'從老城上船，順著河划大約 14 公里到「黃金皇冠修道院」，中間會衝過好幾個小水壩的滑道，可能會被濺得全身濕！大家都要穿救生衣，划完有接駁車載我們回老城。',
+   fun:'伏爾塔瓦河是捷克最長的河，一路流到布拉格，就是查理大橋底下那條河！'},
+  {t:'toast', day:4, at:'krumlov', text:'今晚住：克魯姆洛夫老城'},
   // ---- Day 5
+  {t:'shuttle', day:5, leg:'krumlov>ars', label:'坐接駁車回到奧地利的林茨'},
+  {t:'stop', day:5, at:'ars', time:'7/5 上午', name:'林茨・Ars Electronica 未來館', jp:'Ars Electronica Center', img:'ars', zoom:15.6,
+   text:'在林茨領租車，接下來就自己開車了。先逛多瑙河邊這棟玻璃大樓：裡面有機器人、人工智慧、超大的 3D 投影，很多東西都可以自己動手試。',
+   fun:'Ars Electronica 每年 9 月會在林茨辦一個科技藝術節，全世界的發明家和藝術家都會來。'},
   {t:'drive', day:5, leg:'ars>hallstatt', label:'往南開進阿爾卑斯山的湖區'},
-  {t:'stop', day:5, at:'hallstatt', time:'7/5 中午', name:'哈修塔特', jp:'Hallstatt', img:'hallstatt', zoom:15.2, view:250,
+  {t:'stop', day:5, at:'hallstatt', time:'7/5 傍晚', name:'哈修塔特', jp:'Hallstatt', img:'hallstatt', zoom:15.2,
    text:'湖邊的小鎮，房子一層一層貼著山壁蓋。地方太小，鎮裡不能開車，要把車停在鎮外再走進去。中午遊客最多，我們傍晚和清晨再來逛。',
    fun:'鎮上的墓地太小，以前會把骨頭移到「骨頭屋」，頭骨上還畫了花和主人的名字。'},
   {t:'drive', day:5, leg:'hallstatt>obertraun', label:'到湖對岸的奧伯特勞恩'},
@@ -349,11 +359,11 @@ STEPS.forEach(s=>{
 });
 const dayOf = d => DAYS[d-1];
 const km = n => Math.round(n).toLocaleString('en-US');
-const totals = {drive:0, boat:0, fly:0};
-STEPS.forEach(s=>{ if(!s.path) return; if(s.t==='fly') totals.fly+=s.path.L; else if(s.t==='boat') totals.boat+=s.path.L; else totals.drive+=s.path.L; });
-STEPS[STEPS.length-1].text = `這趟我們自己開車大約 ${km(totals.drive)} 公里，坐船和橡皮艇 ${km(totals.boat)} 公里，飛了大約 ${km(totals.fly)} 公里。住了 8 個不同的地方，走過奧地利、捷克、德國 3 個國家。`;
+const totals = {drive:0, shuttle:0, boat:0, fly:0};
+STEPS.forEach(s=>{ if(!s.path) return; if(s.t in totals) totals[s.t]+=s.path.L; else totals.drive+=s.path.L; });
+STEPS[STEPS.length-1].text = `這趟我們自己開車大約 ${km(totals.drive)} 公里，坐接駁車 ${km(totals.shuttle)} 公里，坐船和橡皮艇 ${km(totals.boat)} 公里，飛了大約 ${km(totals.fly)} 公里。住了 7 個不同的地方，走過捷克、奧地利、德國 3 個國家。`;
 document.getElementById('stats').innerHTML = [
-  ['12','晚 住在歐洲'],[km(totals.drive),'公里 自己開車'],[km(totals.boat),'公里 坐船泛舟'],[km(totals.fly),'公里 飛行']
+  ['12','晚 住在歐洲'],[km(totals.drive),'公里 自己開車'],[km(totals.shuttle),'公里 坐接駁車'],[km(totals.boat),'公里 坐船泛舟'],[km(totals.fly),'公里 飛行']
 ].map(([b,s])=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
 
 /* ---------- map ---------- */
@@ -435,6 +445,7 @@ function addMarkers(){
 const VEH = {
   drive:'<svg class="veh" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff"/><path d="M20 7 29 29 20 24 11 29z" fill="#14233a"/></svg>',
   train:'<svg class="veh" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff"/><path d="M20 6c4 0 6 5 6 10v15c0 2-1.5 3-3 3h-6c-1.5 0-3-1-3-3V16c0-5 2-10 6-10z" fill="#1f9e74"/><path d="M15.5 21h9v2h-9z" fill="#c2378f"/></svg>',
+  shuttle:'<svg class="veh" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff"/><rect x="13" y="7" width="14" height="26" rx="4" fill="#2f80ed"/><path d="M15 11h10l-1 5h-8z" fill="#d6e8ff"/></svg>',
   boat:'<svg class="veh" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff"/><path d="M20 6c4 3 6 8 6 14v10c0 2-2 4-6 4s-6-2-6-4V20c0-6 2-11 6-14z" fill="#ff7a3d"/><path d="M15 20h10v2H15zM15 26h10v2H15z" fill="#fff"/></svg>',
   fly:'<svg class="veh" viewBox="0 0 40 40"><path d="M20 3c1.4 0 2.2 1.6 2.2 3.5v9l13 7.5v3.2l-13-4v7.6l4 3v2.6L20 34l-6.2 1.9v-2.6l4-3v-7.6l-13 4V23l13-7.5v-9C17.8 4.6 18.6 3 20 3z" fill="#fff" stroke="#14233a" stroke-width="1.2"/></svg>'
 };
