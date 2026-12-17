@@ -199,8 +199,9 @@ body.noCty .cty{visibility:hidden}
 <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 <script src="data.js"></script>
 <script src="borders.js"></script>
+<script src="safe.js"></script>
 <script>
-const G = window.TRIP_GEO, P = G.points, B = window.TRIP_BORDERS;
+const G = window.TRIP_GEO, P = G.points, B = window.TRIP_BORDERS, SAFE = window.TRIP_SAFE || {step:150,stop:{},leg:{}};
 const CCN = {AUT:'奧地利',CZE:'捷克',DEU:'德國',SVK:'斯洛伐克',HUN:'匈牙利',SVN:'斯洛維尼亞',ITA:'義大利',CHE:'瑞士',POL:'波蘭',HRV:'克羅埃西亞',FRA:'法國'};
 // where each country name sits on the big map (kept off the route)
 const CTY_AT = {AUT:[14.3,47.12],CZE:[15.3,49.4],DEU:[12.0,48.4],SVK:[19.2,48.75],HUN:[18.2,47.05],SVN:[14.9,46.1],ITA:[12.0,46.2],CHE:[8.3,46.8],POL:[18.2,51.0],HRV:[16.4,45.5],FRA:[4.3,47.3]};
@@ -521,13 +522,21 @@ async function overview(s,my){
   let left=2600; await loop(dt=>{ if(skip) return true; if(!paused) left-=dt*speed; return left<=0; });
 }
 
+// steepest pitch that keeps the north-up camera out of the mountains, looking `ahead` metres down the road
+function legPitch(s,m,want,ahead){
+  const a=SAFE.leg[s.leg]; if(!a) return want;
+  const i0=Math.max(0,Math.floor(m/SAFE.step)), i1=Math.min(a.length-1,Math.floor((m+ahead)/SAFE.step));
+  let p=want; for(let i=Math.min(i0,a.length-1);i<=i1;i++) p=Math.min(p,a[i]); return p;
+}
+
 async function runPath(s,my){
   const c=cam(s), path=s.path, D=dur(s);
   const start=path.coords[0];
   hideCard();
   const wide = s.t!=='fly' && (path.L>=30 || crosses(s));
   if(wide){ await overview(s,my); if(my!==gen) return; }
-  await flyAwait({center:start,zoom:s.t==='fly'?8:c.zoom,pitch:c.pitch,bearing:0,duration:wide?3200:2200,padding:padMove()});
+  let pNow = s.t==='fly' ? c.pitch : legPitch(s,0,c.pitch,1500);
+  await flyAwait({center:start,zoom:s.t==='fly'?8:c.zoom,pitch:pNow,bearing:0,duration:wide?3200:2200,padding:padMove()});
   map.getSource('next')?.setData(FC([]));
   if(my!==gen) return;
   setVehicle(s,start);
@@ -537,7 +546,11 @@ async function runPath(s,my){
     const sNow=p*path.L, {p:pos,i}=at(path,sNow);
     const ahead = sNow+c.look<path.L ? at(path,sNow+c.look).p : null;
     const tb = ahead? brg(pos,ahead) : brg(path.coords[Math.max(0,path.coords.length-3)],path.coords[path.coords.length-1]);
-    map.jumpTo({center:pos,bearing:0,pitch:c.pitch,zoom:s.t==='fly'?flyZoom(s,p):c.zoom});
+    if(s.t!=='fly'){ // tilt up before a mountain, ease back down after it
+      const ahead=path.L*1000*Math.min(1,1500*speed/D)+300, tgt=legPitch(s,sNow*1000,c.pitch,ahead);
+      pNow = tgt<pNow ? Math.max(tgt,pNow-dt*0.06) : Math.min(tgt,pNow+dt*0.015);
+    }
+    map.jumpTo({center:pos,bearing:0,pitch:pNow,zoom:s.t==='fly'?flyZoom(s,p):c.zoom});
     vehicle.setLngLat(pos).setRotation(tb);
     if(s.t==='fly') setLoc(pos,null,'飛機上'); else setLoc(pos,ccAt(s,p));
     if(frame++%2===0||p>=1) setDone(feat(s,path.coords.slice(0,i+1).concat([pos])));
@@ -551,7 +564,7 @@ async function runPath(s,my){
 
 async function showStop(s,i,my){
   vehicle.remove();
-  const z=s.zoom||14.6, p0=s.pitch||62;
+  const z=s.zoom||14.6, p0=Math.min(s.pitch||62, SAFE.stop[`${s.at}@${z}`] ?? 90);
   setLoc(P[s.at], B.ptCC[s.at], s.at==='tpe'?'台灣':null);
   await flyAwait({center:P[s.at],zoom:z,pitch:p0,bearing:0,duration:3200,padding:padCard()});
   if(my!==gen) return;
