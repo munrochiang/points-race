@@ -189,7 +189,7 @@ body.noCty .cty{visibility:hidden}
   <div class="ib glass">
     <div class="kick">2027 · 6/30 — 7/14</div>
     <h1>斯洛伐克・波蘭夏日大冒險</h1>
-    <div class="sub">爸爸、媽媽、哥哥、弟弟。飛到維也納，往東開進斯洛伐克，再到波蘭：童話城堡、峽谷爬鐵梯、地底鹽礦、木筏漂流、冰洞和水上樂園。</div>
+    <div class="sub">爸爸、媽媽、哥哥、弟弟。飛到維也納，往東開進斯洛伐克，再到波蘭：童話城堡、地底鹽礦、木筏漂流、高山纜車、樹頂溜滑梯、冰洞和湖邊玩水。</div>
     <div class="stats" id="stats"></div>
     <button class="go" id="go" type="button">出發！</button>
     <div class="keys">空白鍵：暫停／播放　→：下一段　←：上一站　也可以點下面的 Day 直接跳過去</div>
@@ -197,9 +197,9 @@ body.noCty .cty{visibility:hidden}
 </div>
 
 <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
-<script src="data.js?v=sk1"></script>
-<script src="borders.js?v=sk1"></script>
-<script src="safe.js?v=sk1"></script>
+<script src="data.js?v=sk2"></script>
+<script src="borders.js?v=sk2"></script>
+<script src="safe.js?v=sk2"></script>
 <script>
 const G = window.TRIP_GEO, P = G.points, B = window.TRIP_BORDERS, SAFE = window.TRIP_SAFE || {step:150,stop:{},leg:{}};
 const CCN = {AUT:'奧地利',CZE:'捷克',DEU:'德國',SVK:'斯洛伐克',HUN:'匈牙利',SVN:'斯洛維尼亞',ITA:'義大利',CHE:'瑞士',POL:'波蘭',HRV:'克羅埃西亞',FRA:'法國'};
@@ -209,17 +209,17 @@ const BEEN = new Set(['SVK','POL','AUT']);
 const ctyEls = {};
 
 const DAYS = [
-  {d:1,  date:'6/30–7/1', dow:'三–四', title:'飛到維也納、布拉提斯拉瓦', c:'#ff9a52'},
-  {d:2,  date:'7/2',  dow:'五', title:'懸崖上的特倫欽城堡',         c:'#ffd84a'},
-  {d:3,  date:'7/3',  dow:'六', title:'博伊尼采童話城堡',           c:'#b8e35a'},
-  {d:4,  date:'7/4',  dow:'日', title:'雅諾什克峽谷爬鐵梯',         c:'#5fd68a'},
-  {d:5,  date:'7/5',  dow:'一', title:'奧拉瓦城堡 → 波蘭',          c:'#42dcd6'},
-  {d:6,  date:'7/6',  dow:'二', title:'地底鹽礦、噴火龍',           c:'#4fc3ff'},
-  {d:7,  date:'7/7',  dow:'三', title:'杜納耶茨河木筏漂流',         c:'#6f9bff'},
-  {d:8,  date:'7/8',  dow:'四', title:'回到斯洛伐克',               c:'#9b8cff'},
-  {d:9,  date:'7/9',  dow:'五', title:'斯洛伐克天堂峽谷',           c:'#c98cff'},
-  {d:10, date:'7/10', dow:'六', title:'冰洞、水上樂園',             c:'#ff86d0'},
-  {d:11, date:'7/11', dow:'日', title:'火山口裡的銀礦小鎮',         c:'#ff7a9a'},
+  {d:1,  date:'6/30–7/1', dow:'三–四', title:'飛到維也納、飛碟觀景台',   c:'#ff9a52'},
+  {d:2,  date:'7/2',  dow:'五', title:'童話城堡和動物園',           c:'#ffd84a'},
+  {d:3,  date:'7/3',  dow:'六', title:'山脊纜車、懸崖城堡',         c:'#b8e35a'},
+  {d:4,  date:'7/4',  dow:'日', title:'波蘭山城、夏季滑道',         c:'#5fd68a'},
+  {d:5,  date:'7/5',  dow:'一', title:'地底鹽礦、噴火龍',           c:'#42dcd6'},
+  {d:6,  date:'7/6',  dow:'二', title:'杜納耶茨河木筏漂流',         c:'#4fc3ff'},
+  {d:7,  date:'7/7',  dow:'三', title:'樹頂步道溜滑梯',             c:'#6f9bff'},
+  {d:8,  date:'7/8',  dow:'四', title:'高山纜車、冰河湖划船',       c:'#9b8cff'},
+  {d:9,  date:'7/9',  dow:'五', title:'夏天也結冰的冰洞',           c:'#c98cff'},
+  {d:10, date:'7/10', dow:'六', title:'木屋村、湖邊玩水',           c:'#ff86d0'},
+  {d:11, date:'7/11', dow:'日', title:'地底礦坑探險',               c:'#ff7a9a'},
   {d:12, date:'7/12', dow:'一', title:'開回布拉提斯拉瓦',           c:'#ff8f6b'},
   {d:13, date:'7/13–14', dow:'二–三', title:'回家囉',              c:'#ffc46b'},
 ];
@@ -234,77 +234,87 @@ const STEPS = [
    text:'到奧地利了！在機場領租車，這次開車跟台灣一樣靠右邊開。往東開不到一個小時，就到另一個國家：斯洛伐克。',
    fun:'除了羅馬和梵蒂岡，維也納和布拉提斯拉瓦是全世界離得最近的兩個首都，只差大約 55 公里。'},
   {t:'drive', day:1, leg:'vie>bratislava', label:'越過邊界，進入斯洛伐克'},
-  {t:'stop', day:1, at:'bratislava', time:'7/1 中午', name:'斯洛伐克・布拉提斯拉瓦', jp:'Bratislava', img:'bratislava', zoom:15,
-   text:'斯洛伐克的首都。山丘上有一座四個角都有塔的白色城堡，看起來像一張倒過來的桌子。老城裡藏著好多有趣的銅像，例如一個從下水道探出頭來的工人。今天早點睡，把時差調回來。',
+  {t:'stop', day:1, at:'ufo', time:'7/1 下午', name:'布拉提斯拉瓦・飛碟觀景台', jp:'UFO · Most SNP', img:'ufo', zoom:15.4,
+   text:'斯洛伐克的首都。多瑙河的大橋上頂著一個像飛碟的圓盤，坐電梯上到 95 公尺高的觀景台，整座城市和多瑙河都看得到。老城裡還藏著好多有趣的銅像，例如一個從下水道探出頭來的工人。今天早點睡，把時差調回來。',
    fun:'斯洛伐克用的錢是歐元，跟奧地利一樣，在這裡不用換錢。'},
   {t:'toast', day:1, at:'bratislava', text:'今晚住：布拉提斯拉瓦'},
   // ---- Day 2
-  {t:'drive', day:2, leg:'bratislava>trencin', label:'往北開到特倫欽'},
-  {t:'stop', day:2, at:'trencin', time:'7/2 下午', name:'特倫欽城堡', jp:'Trenčiansky hrad', img:'trencin', zoom:15.4,
-   text:'蓋在高高岩石上的城堡，爬上最高的塔，整個小鎮和河谷都看得到。',
-   fun:'城堡底下的岩壁上，刻著西元 179 年羅馬軍隊留下的字，到現在還看得到。'},
-  {t:'toast', day:2, at:'trencin', text:'今晚住：特倫欽'},
+  {t:'drive', day:2, leg:'bratislava>bojnice', label:'往東北開到博伊尼采（大多走高速公路）'},
+  {t:'stop', day:2, at:'bojnice', time:'7/2 下午', name:'博伊尼采童話城堡和動物園', jp:'Bojnický zámok · ZOO Bojnice', img:'bojnice', zoom:15.6,
+   text:'尖尖的屋頂和高塔，就像童話故事裡的城堡，城堡底下還藏著一個天然山洞。旁邊就是斯洛伐克最老的動物園，可以待一整個下午。',
+   fun:'城堡公園裡有一棵 700 多歲的老椴樹，叫「馬加什國王椴樹」。'},
+  {t:'toast', day:2, at:'bojnice', text:'今晚住：博伊尼采'},
   // ---- Day 3
-  {t:'drive', day:3, leg:'trencin>bojnice', label:'往東開到博伊尼采'},
-  {t:'stop', day:3, at:'bojnice', time:'7/3 上午', name:'博伊尼采童話城堡', jp:'Bojnický zámok', img:'bojnice', zoom:15.6,
-   text:'尖尖的屋頂和高塔，就像童話故事裡的城堡。城堡底下還藏著一個天然山洞，導覽會帶我們走進去。',
-   fun:'城堡旁邊就是斯洛伐克最老的動物園。'},
-  {t:'drive', day:3, leg:'bojnice>terchova', label:'往北開進小法特拉山'},
-  {t:'toast', day:3, at:'terchova', text:'今晚住：泰爾霍瓦（住兩晚）'},
-  // ---- Day 4
-  {t:'stop', day:4, at:'diery', time:'7/4', name:'雅諾什克峽谷', jp:'Jánošíkove diery', img:'diery', imgs:['diery','diery2'], zoom:15,
-   text:'沿著溪流往上走，遇到瀑布就爬鐵梯和木棧道，有的梯子有十幾公尺高。要穿防滑的鞋，跟緊爸爸媽媽。',
-   fun:'峽谷的名字來自英雄雅諾什克，他是斯洛伐克的「羅賓漢」，專門搶有錢人、幫窮人，就是在泰爾霍瓦出生的。'},
-  {t:'toast', day:4, at:'terchova', text:'今晚住：泰爾霍瓦'},
-  // ---- Day 5
-  {t:'drive', day:5, leg:'terchova>orava', label:'往東開到奧拉瓦河'},
-  {t:'stop', day:5, at:'orava', time:'7/5 上午', name:'奧拉瓦城堡', jp:'Oravský hrad', img:'orava', zoom:15.6,
+  {t:'drive', day:3, leg:'bojnice>vratna', label:'往北開到小法特拉山'},
+  {t:'stop', day:3, at:'vratna', time:'7/3 上午', name:'弗拉特納山谷纜車', jp:'Vrátna – Chleb', img:'vratna', zoom:13.6,
+   text:'坐纜車一路上到 1,500 多公尺的山脊，不用爬山就能看到整片小法特拉山。山上風大，記得帶外套。',
+   fun:'山腳下的泰爾霍瓦，是斯洛伐克的「羅賓漢」英雄雅諾什克出生的地方，他專門搶有錢人、幫窮人。'},
+  {t:'drive', day:3, leg:'vratna>orava', label:'往東開到奧拉瓦河'},
+  {t:'stop', day:3, at:'orava', time:'7/3 下午', name:'奧拉瓦城堡', jp:'Oravský hrad', img:'orava', zoom:15.6,
    text:'一座從河邊懸崖長出來的城堡，蓋在 100 多公尺高的岩石上，一層一層往上疊。',
    fun:'1922 年的黑白吸血鬼電影《諾斯費拉圖》有在這裡拍。'},
-  {t:'drive', day:5, leg:'orava>zakopane', label:'越過邊界，進入波蘭'},
-  {t:'stop', day:5, at:'zakopane', time:'7/5 下午', name:'波蘭・扎科帕內', jp:'Zakopane · Gubałówka', img:'zakopane', zoom:14,
-   text:'波蘭的山城。坐登山纜車上古巴烏夫卡山，對面就是一整排塔特拉山。這裡的木頭房子很特別，屋頂又尖又陡。',
+  {t:'toast', day:3, at:'orava', text:'今晚住：奧拉瓦城堡下的村子'},
+  // ---- Day 4
+  {t:'drive', day:4, leg:'orava>zakopane', label:'越過邊界，進入波蘭'},
+  {t:'stop', day:4, at:'zakopane', time:'7/4', name:'波蘭・扎科帕內', jp:'Zakopane · Gubałówka', img:'zakopane', zoom:14,
+   text:'波蘭的山城。坐登山纜車上古巴烏夫卡山，對面就是一整排塔特拉山。山上有一條 700 公尺長的夏季滑道，自己拉桿控制速度往下衝（弟弟要跟大人一起坐）。山下的木頭房子，屋頂又尖又陡。',
    fun:'波蘭用的錢叫「茲羅提」，不是歐元。'},
-  {t:'toast', day:5, at:'zakopane', text:'今晚住：扎科帕內'},
-  // ---- Day 6
-  {t:'drive', day:6, leg:'zakopane>wieliczka', label:'往北開到維利奇卡'},
-  {t:'stop', day:6, at:'wieliczka', time:'7/6 上午', name:'維利奇卡鹽礦', jp:'Kopalnia Soli Wieliczka', img:'wieliczka', zoom:15.6,
+  {t:'toast', day:4, at:'zakopane', text:'今晚住：扎科帕內'},
+  // ---- Day 5
+  {t:'drive', day:5, leg:'zakopane>wieliczka', label:'往北開到維利奇卡'},
+  {t:'stop', day:5, at:'wieliczka', time:'7/5 上午', name:'維利奇卡鹽礦', jp:'Kopalnia Soli Wieliczka', img:'wieliczka', zoom:15.6,
    text:'走下將近 400 個階梯，進到 700 多年前就開始挖的鹽礦。最厲害的是一整座用鹽雕出來的教堂，連吊燈都是鹽做的。',
    fun:'礦坑的牆壁就是鹽，舔一下真的是鹹的！'},
-  {t:'drive', day:6, leg:'wieliczka>wawel', label:'到克拉科夫'},
-  {t:'stop', day:6, at:'wawel', time:'7/6 下午', name:'克拉科夫・瓦維爾的噴火龍', jp:'Smok Wawelski', img:'wawel', zoom:16,
+  {t:'drive', day:5, leg:'wieliczka>wawel', label:'到克拉科夫'},
+  {t:'stop', day:5, at:'wawel', time:'7/5 下午', name:'克拉科夫・瓦維爾的噴火龍', jp:'Smok Wawelski', img:'wawel', zoom:16,
    text:'克拉科夫是波蘭以前的首都。城堡山腳下有一個龍洞，走出洞口會看到一隻銅做的龍，每隔幾分鐘就噴一次火！',
    fun:'傳說龍被一個聰明的鞋匠打敗：他讓龍吃下塞滿硫磺的羊，龍口渴喝了太多河水，就脹破了。'},
-  {t:'toast', day:6, at:'krakow', text:'今晚住：克拉科夫老城'},
-  // ---- Day 7
-  {t:'drive', day:7, leg:'krakow>sromowce', label:'往南開到皮耶尼尼山'},
-  {t:'boat', day:7, leg:'sromowce>szczawnica', label:'坐木筏順著杜納耶茨河往下漂'},
-  {t:'stop', day:7, at:'szczawnica', time:'7/7 下午', name:'杜納耶茨河木筏漂流', jp:'Spływ Dunajcem', img:'dunajec', zoom:14.2,
+  {t:'toast', day:5, at:'krakow', text:'今晚住：克拉科夫老城'},
+  // ---- Day 6
+  {t:'drive', day:6, leg:'krakow>sromowce', label:'往南開到皮耶尼尼山'},
+  {t:'boat', day:6, leg:'sromowce>szczawnica', label:'坐木筏順著杜納耶茨河往下漂'},
+  {t:'stop', day:6, at:'szczawnica', time:'7/6 下午', name:'杜納耶茨河木筏漂流', jp:'Spływ Dunajcem', img:'dunajec', zoom:14.2,
    text:'五條木船綁成一艘木筏，船夫穿著傳統服裝，用長竿撐著穿過峽谷，大約兩個多小時。',
    fun:'有一段河就是國界：左岸是波蘭，右岸是斯洛伐克！'},
-  {t:'toast', day:7, at:'szczawnica', text:'今晚住：什恰夫尼察'},
+  {t:'toast', day:6, at:'szczawnica', text:'今晚住：什恰夫尼察'},
+  // ---- Day 7
+  {t:'drive', day:7, leg:'szczawnica>bachledka', label:'回到斯洛伐克，往南開'},
+  {t:'stop', day:7, at:'bachledka', time:'7/7', name:'巴赫勒卡樹頂步道', jp:'Chodník korunami stromov Bachledka', img:'bachledka', zoom:15.4,
+   text:'在樹梢高度的木頭步道上散步，最後爬上一座 32 公尺高的木塔，看得到塔特拉山。塔裡有一條螺旋溜滑梯，可以一路滑下來（身高要 120 公分以上）！',
+   fun:'上下山都坐纜車，一路上不用爬坡。'},
+  {t:'drive', day:7, leg:'bachledka>lomnica', label:'到高塔特拉山'},
+  {t:'toast', day:7, at:'lomnica', text:'今晚住：塔特蘭斯卡隆尼查（住兩晚）'},
   // ---- Day 8
-  {t:'drive', day:8, leg:'szczawnica>podlesok', label:'回到斯洛伐克，往南開'},
-  {t:'toast', day:8, at:'podlesok', text:'今晚住：赫拉布希采（斯洛伐克天堂，住兩晚）'},
+  {t:'stop', day:8, at:'skalnate', time:'7/8 上午', name:'斯卡爾納泰湖纜車', jp:'Skalnaté pleso 1,751 m', img:'skalnate', zoom:14, pitch:60,
+   text:'從小鎮坐纜車上到 1,751 公尺的高山湖，四周都是灰色的岩石山峰。還有一段小纜車可以再上到 2,634 公尺的隆尼茨峰，但很貴、要提早訂，我們這次就停在這裡。',
+   fun:'湖邊有一座天文台，以前在這裡發現過好幾顆彗星。'},
+  {t:'drive', day:8, leg:'lomnica>strbske', label:'往西開到什特爾巴湖'},
+  {t:'stop', day:8, at:'strbske', time:'7/8 下午', name:'什特爾巴湖划船', jp:'Štrbské pleso', img:'strbske', zoom:15,
+   text:'冰河留下來的高山湖，湖面倒映著山峰。租一艘小船，爸爸媽媽划，40 分鐘可以繞湖一圈。',
+   fun:'這裡海拔 1,346 公尺，比台北的七星山還高。'},
+  {t:'drive', day:8, leg:'strbske>lomnica', label:'回塔特蘭斯卡隆尼查'},
+  {t:'toast', day:8, at:'lomnica', text:'今晚住：塔特蘭斯卡隆尼查'},
   // ---- Day 9
-  {t:'stop', day:9, at:'podlesok', time:'7/9', name:'斯洛伐克天堂・蘇哈貝拉峽谷', jp:'Suchá Belá, Slovenský raj', img:'suchabela', zoom:15,
-   text:'沿著溪谷往上爬，遇到瀑布就爬鐵梯，還要踩著架在溪上的鐵踏板前進，比雅諾什克峽谷更刺激。一大早去，人比較少。',
-   fun:'峽谷太窄了，步道規定只能往上走，不能逆向走下來。'},
-  {t:'toast', day:9, at:'podlesok', text:'今晚住：赫拉布希采'},
+  {t:'drive', day:9, leg:'lomnica>dobsina', label:'往南開到冰洞'},
+  {t:'stop', day:9, at:'dobsina', time:'7/9 上午', name:'多布欣斯卡冰洞', jp:'Dobšinská ľadová jaskyňa', img:'dobsina', zoom:15,
+   text:'山洞裡是一整片冰，夏天也不會融化，洞裡只有零度左右，要帶外套和現金。',
+   fun:'附近另一座冰洞的冰，因為冬天太暖已經融光了；這座還保留著，是聯合國世界遺產。'},
+  {t:'drive', day:9, leg:'dobsina>mara', label:'往西開到利普托夫湖'},
+  {t:'toast', day:9, at:'mara', text:'今晚住：利普托夫湖邊（住兩晚）'},
   // ---- Day 10
-  {t:'drive', day:10, leg:'podlesok>dobsina', label:'往南開到冰洞'},
-  {t:'stop', day:10, at:'dobsina', time:'7/10 上午', name:'多布欣斯卡冰洞', jp:'Dobšinská ľadová jaskyňa', img:'dobsina', zoom:15,
-   text:'山洞裡是一整片冰，夏天也不會融化，洞裡只有零度左右，要帶外套。',
-   fun:'它是聯合國世界遺產，冰最厚的地方超過 25 公尺，差不多 8 層樓高。'},
-  {t:'drive', day:10, leg:'dobsina>tatralandia', label:'往西開到利普托夫'},
-  {t:'stop', day:10, at:'tatralandia', time:'7/10 下午', name:'塔特蘭迪亞水上樂園', jp:'Tatralandia', img:'tatralandia', zoom:15.6,
-   text:'有好多條滑水道和溫泉池，玩累了可以泡在暖暖的水裡看山。',
-   fun:'這裡的水是從地底抽上來的溫泉水。'},
-  {t:'toast', day:10, at:'tatralandia', text:'今晚住：利普托夫'},
+  {t:'drive', day:10, leg:'mara>vlkolinec', label:'往西開到弗爾科利內茨'},
+  {t:'stop', day:10, at:'vlkolinec', time:'7/10 上午', name:'弗爾科利內茨木屋村', jp:'Vlkolínec', img:'vlkolinec', imgs:['vlkolinec','vlkolinec2'], zoom:15.4,
+   text:'山坡上 45 棟彩色的傳統木屋，到現在還有人住，是聯合國世界遺產。村子中間有一座木頭鐘樓和古井。',
+   fun:'村名跟「狼」有關，傳說以前這裡的人要幫國王守森林、趕狼。'},
+  {t:'drive', day:10, leg:'vlkolinec>mara', label:'回利普托夫湖'},
+  {t:'stop', day:10, at:'mara', time:'7/10 下午', name:'利普托夫湖玩水', jp:'Liptovská Mara', img:'mara', zoom:13.8,
+   text:'斯洛伐克最大的水庫湖，背後就是山。下午在湖邊踩天鵝船、玩水，好好休息一下。',
+   fun:'湖裡那座白色鐘樓，是蓋水庫前被淹掉的村子留下來的教堂。'},
+  {t:'toast', day:10, at:'mara', text:'今晚住：利普托夫湖邊'},
   // ---- Day 11
-  {t:'drive', day:11, leg:'tatralandia>stiavnica', label:'往南開到班斯卡什佳夫尼察'},
-  {t:'stop', day:11, at:'stiavnica', time:'7/11 下午', name:'班斯卡什佳夫尼察', jp:'Banská Štiavnica', img:'stiavnica', zoom:15,
-   text:'蓋在古老火山口裡的銀礦小鎮，房子沿著山坡一層一層排上去。可以戴上頭盔、走進真的地底礦坑。',
+  {t:'drive', day:11, leg:'mara>stiavnica', label:'往南開到班斯卡什佳夫尼察'},
+  {t:'stop', day:11, at:'stiavnica', time:'7/11 下午', name:'班斯卡什佳夫尼察地底礦坑', jp:'Banská Štiavnica', img:'stiavnica', zoom:15,
+   text:'蓋在古老火山口裡的銀礦小鎮。戴上頭盔、穿上礦工外套，跟著導覽走進地底的礦坑，裡面只有 8 到 10 度。',
    fun:'以前這裡挖出好多銀子，曾經是匈牙利王國的第三大城市。'},
   {t:'toast', day:11, at:'stiavnica', text:'今晚住：班斯卡什佳夫尼察'},
   // ---- Day 12
