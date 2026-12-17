@@ -197,9 +197,9 @@ body.noCty .cty{visibility:hidden}
 </div>
 
 <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
-<script src="data.js?v=sk2"></script>
-<script src="borders.js?v=sk2"></script>
-<script src="safe.js?v=sk2"></script>
+<script src="data.js?v=sk3"></script>
+<script src="borders.js?v=sk3"></script>
+<script src="safe.js?v=sk3"></script>
 <script>
 const G = window.TRIP_GEO, P = G.points, B = window.TRIP_BORDERS, SAFE = window.TRIP_SAFE || {step:150,stop:{},leg:{}};
 const CCN = {AUT:'奧地利',CZE:'捷克',DEU:'德國',SVK:'斯洛伐克',HUN:'匈牙利',SVN:'斯洛維尼亞',ITA:'義大利',CHE:'瑞士',POL:'波蘭',HRV:'克羅埃西亞',FRA:'法國'};
@@ -210,8 +210,8 @@ const ctyEls = {};
 
 const DAYS = [
   {d:1,  date:'6/30–7/1', dow:'三–四', title:'飛到維也納、飛碟觀景台',   c:'#ff9a52'},
-  {d:2,  date:'7/2',  dow:'五', title:'童話城堡和動物園',           c:'#ffd84a'},
-  {d:3,  date:'7/3',  dow:'六', title:'山脊纜車、懸崖城堡',         c:'#b8e35a'},
+  {d:2,  date:'7/2',  dow:'五', title:'博伊尼采童話城堡',           c:'#ffd84a'},
+  {d:3,  date:'7/3',  dow:'六', title:'懸崖上的奧拉瓦城堡',         c:'#b8e35a'},
   {d:4,  date:'7/4',  dow:'日', title:'波蘭山城、夏季滑道',         c:'#5fd68a'},
   {d:5,  date:'7/5',  dow:'一', title:'地底鹽礦、噴火龍',           c:'#42dcd6'},
   {d:6,  date:'7/6',  dow:'二', title:'杜納耶茨河木筏漂流',         c:'#4fc3ff'},
@@ -240,19 +240,15 @@ const STEPS = [
   {t:'toast', day:1, at:'bratislava', text:'今晚住：布拉提斯拉瓦'},
   // ---- Day 2
   {t:'drive', day:2, leg:'bratislava>bojnice', label:'往東北開到博伊尼采（大多走高速公路）'},
-  {t:'stop', day:2, at:'bojnice', time:'7/2 下午', name:'博伊尼采童話城堡和動物園', jp:'Bojnický zámok · ZOO Bojnice', img:'bojnice', zoom:15.6,
-   text:'尖尖的屋頂和高塔，就像童話故事裡的城堡，城堡底下還藏著一個天然山洞。旁邊就是斯洛伐克最老的動物園，可以待一整個下午。',
+  {t:'stop', day:2, at:'bojnice', time:'7/2 下午', name:'博伊尼采童話城堡', jp:'Bojnický zámok', img:'bojnice', zoom:15.6,
+   text:'尖尖的屋頂和高塔，就像童話故事裡的城堡。城堡底下還藏著一個天然山洞，導覽會帶我們走進去。',
    fun:'城堡公園裡有一棵 700 多歲的老椴樹，叫「馬加什國王椴樹」。'},
   {t:'toast', day:2, at:'bojnice', text:'今晚住：博伊尼采'},
   // ---- Day 3
-  {t:'drive', day:3, leg:'bojnice>vratna', label:'往北開到小法特拉山'},
-  {t:'stop', day:3, at:'vratna', time:'7/3 上午', name:'弗拉特納山谷纜車', jp:'Vrátna – Chleb', img:'vratna', zoom:13.6,
-   text:'坐纜車一路上到 1,500 多公尺的山脊，不用爬山就能看到整片小法特拉山。山上風大，記得帶外套。',
-   fun:'山腳下的泰爾霍瓦，是斯洛伐克的「羅賓漢」英雄雅諾什克出生的地方，他專門搶有錢人、幫窮人。'},
-  {t:'drive', day:3, leg:'vratna>orava', label:'往東開到奧拉瓦河'},
-  {t:'stop', day:3, at:'orava', time:'7/3 下午', name:'奧拉瓦城堡', jp:'Oravský hrad', img:'orava', zoom:15.6,
+  {t:'drive', day:3, leg:'bojnice>orava', label:'往北開到奧拉瓦河'},
+  {t:'stop', day:3, at:'orava', time:'7/3', name:'奧拉瓦城堡', jp:'Oravský hrad', img:'orava', zoom:15.6,
    text:'一座從河邊懸崖長出來的城堡，蓋在 100 多公尺高的岩石上，一層一層往上疊。',
-   fun:'1922 年的黑白吸血鬼電影《諾斯費拉圖》有在這裡拍。'},
+   fun:'1922 年的黑白吸血鬼電影《諾斯費拉圖》有在這裡拍。附近的泰爾霍瓦，是斯洛伐克「羅賓漢」英雄雅諾什克出生的地方。'},
   {t:'toast', day:3, at:'orava', text:'今晚住：奧拉瓦城堡下的村子'},
   // ---- Day 4
   {t:'drive', day:4, leg:'orava>zakopane', label:'越過邊界，進入波蘭'},
