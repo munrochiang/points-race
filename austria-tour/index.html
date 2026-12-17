@@ -113,18 +113,18 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 .cty{font-family:var(--display);font-size:18px;letter-spacing:.14em;color:#fff;white-space:nowrap;pointer-events:none;text-shadow:0 0 2px #000,0 0 6px rgba(0,0,0,.85),0 2px 3px rgba(0,0,0,.6)}
 .cty.on{color:var(--lamp);font-size:24px}
 body.noCty .cty{visibility:hidden}
-#loc{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));width:220px;padding:8px 8px 6px;border-radius:12px;pointer-events:none}
+#loc{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));width:clamp(260px,25vw,360px);padding:10px 10px 8px;border-radius:14px;pointer-events:none}
 #loc .m{position:relative}
 #loc svg{display:block;width:100%;height:auto}
 #loc .land{fill:#33445a;stroke:rgba(255,255,255,.28);stroke-width:.6;vector-effect:non-scaling-stroke}
 #loc .been{fill:#4f6a8c}
 #loc .here{fill:var(--lamp)}
-#loc .rt{fill:none;stroke:#fff;stroke-width:1.3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-#locDot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px #fff}
+#loc .rt{fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#locDot{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px #fff}
 #locDot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid #ff4d4d;animation:pulse 1.6s ease-out infinite}
 @keyframes pulse{from{transform:scale(.4);opacity:1}to{transform:scale(1.3);opacity:0}}
-#loc .cap{margin-top:5px;font-size:12px;color:#c9d6e4;text-align:center}
-#loc .cap b{font-family:var(--display);font-weight:400;font-size:17px;color:#fff;margin-left:4px}
+#loc .cap{margin-top:6px;font-size:14px;color:#c9d6e4;text-align:center}
+#loc .cap b{font-family:var(--display);font-weight:400;font-size:21px;color:#fff;margin-left:4px}
 
 @media (max-width:760px){
   #card{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));top:auto;bottom:calc(128px + env(safe-area-inset-bottom,0px));width:auto;max-height:calc(100% - 230px)}
@@ -132,17 +132,17 @@ body.noCty .cty{visibility:hidden}
   .ph{aspect-ratio:16/8}
   #cName{font-size:22px}
   #cText{font-size:15px}
-  #hud .t{font-size:18px}
   .stats{grid-template-columns:repeat(2,1fr)}
   .cb .lbl{display:none}
   #strip{flex-direction:column;align-items:stretch;gap:8px}
   #ctl{justify-content:center}
   #toast{bottom:190px}
   .maplibregl-ctrl-bottom-right{bottom:132px}
-  #hud{max-width:calc(100vw - 32px - 128px)}
-  #loc{left:auto;right:max(10px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));bottom:auto;width:120px;padding:6px 6px 4px}
-  #loc .cap{font-size:10px}
-  #loc .cap b{font-size:13px;margin-left:2px}
+  #hud{max-width:calc(54vw - 34px)}
+  #hud .t{font-size:16px}
+  #loc{left:auto;right:max(10px,env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));bottom:auto;width:46vw;padding:6px 6px 4px}
+  #loc .cap{font-size:11px}
+  #loc .cap b{font-size:16px;margin-left:2px}
   .cty{font-size:14px}
   .cty.on{font-size:19px}
 }
