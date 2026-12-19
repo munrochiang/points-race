@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>走路貓 身體</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column like a kit instruction booklet; parts are drawn on light "paper" sheets in both themes. */
+:root {
+  --bg: #f4f6f3;
+  --fg: #1c2427;
+  --muted: #59666a;
+  --card: #ffffff;
+  --line: #d6ddda;
+  --accent: #d9432c;      /* Nezha red-orange */
+  --accent-soft: #fbe3de;
+  --teal: #12899a;        /* sonar */
+  --teal-soft: #dbf1f3;
+  --yellow: #f2b705;      /* beams */
+  --yellow-soft: #fdf1c7;
+  --sheet: #ffffff;       /* diagram paper stays light, like the official step images */
+  --sheet-ink: #1c2427;
+  --code-bg: #eef1ef;
+  --font-display: "Chiron GoRound TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12181a; --fg: #e6ecea; --muted: #9aa7a9; --card: #1a2225; --line: #2c373a;
+    --accent: #ff6b52; --accent-soft: #3a211c; --teal: #46c3d3; --teal-soft: #15343a;
+    --yellow: #f5c53a; --yellow-soft: #3a3115; --sheet: #f7f8f6; --sheet-ink: #1c2427; --code-bg: #182023;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12181a; --fg: #e6ecea; --muted: #9aa7a9; --card: #1a2225; --line: #2c373a;
+  --accent: #ff6b52; --accent-soft: #3a211c; --teal: #46c3d3; --teal-soft: #15343a;
+  --yellow: #f5c53a; --yellow-soft: #3a3115; --sheet: #f7f8f6; --sheet-ink: #1c2427; --code-bg: #182023;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.75; }
+.wrap { max-width: 880px; margin: 0 auto; padding-block: 28px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(2rem, 6vw, 2.9rem); font-weight: 700; }
+h2 { font-size: 1.6rem; font-weight: 700; display: flex; align-items: baseline; gap: 12px; }
+h3 { font-size: 1.15rem; font-weight: 700; }
+p { margin: 0; }
+section { display: grid; gap: 18px; min-width: 0; }
+.part-no { font-family: var(--font-mono); font-size: .8rem; font-weight: 600; letter-spacing: .08em; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
+.lead { font-size: 1.1rem; color: var(--muted); max-width: 62ch; }
+.muted { color: var(--muted); }
+code, .mono { font-family: var(--font-mono); font-size: .9em; }
+:not(pre) > code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; }
+a { color: var(--teal); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: center; }
+.hero img { border-radius: 14px; background: var(--sheet); border: 1px solid var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: .85rem; border-radius: 999px; padding: 3px 12px; background: var(--card); border: 1px solid var(--line); }
+.chip b { color: var(--accent); }
+@media (max-width: 720px) { .hero { grid-template-columns: 1fr; } }
+
+/* callouts */
+.note { border-radius: 12px; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); display: grid; gap: 6px; }
+.note.skip { background: var(--accent-soft); border-color: transparent; }
+.note.tip { background: var(--teal-soft); border-color: transparent; }
+.note.warn { background: var(--yellow-soft); border-color: transparent; }
+.note strong:first-child { font-family: var(--font-display); }
+
+/* official step gallery */
+.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.step { margin: 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.step img { width: 100%; display: block; }
+.step figcaption { font-size: .85rem; color: var(--sheet-ink); padding: 6px 12px 10px; border-top: 1px solid #e3e7e5; }
+.step.wide { grid-column: 1 / -1; }
+
+/* our own build steps */
+.build { display: grid; gap: 22px; }
+.bstep { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.bstep .num { font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; color: var(--yellow); line-height: 1; -webkit-text-stroke: 1.5px var(--fg); }
+.bstep .txt { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.bstep ul, .bstep ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.sheet { background: var(--sheet); border-radius: 10px; border: 1px solid var(--line); }
+.sheet svg { display: block; width: 100%; height: auto; }
+@media (max-width: 720px) { .bstep { grid-template-columns: 1fr; } }
+
+/* parts table */
+.parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.part { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: center; }
+.part svg { width: 54px; height: 40px; background: var(--sheet); border-radius: 6px; }
+.part .q { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.part small { display: block; color: var(--muted); line-height: 1.4; }
+
+/* tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-display); font-weight: 700; background: var(--code-bg); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { font-variant-numeric: tabular-nums; text-align: right; }
+
+/* wiring */
+.wire { display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 20px; align-items: center; }
+.wire img { background: var(--sheet); border-radius: 12px; border: 1px solid var(--line); }
+.ports { display: grid; gap: 8px; }
+.port { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; }
+.port .tag { font-family: var(--font-mono); font-weight: 600; text-align: center; border-radius: 8px; padding: 4px 0; color: #fff; background: var(--accent); }
+.port .tag.s { background: #3b4448; }
+.port .tag.m { background: #3b4448; }
+@media (max-width: 640px) { .wire { grid-template-columns: 1fr; } }
+
+/* code */
+.codebar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+button.copy { font: 600 .95rem var(--font-body); color: #fff; background: var(--accent); border: 0; border-radius: 10px; padding: 8px 16px; cursor: pointer; }
+button.copy:hover { filter: brightness(1.08); }
+pre.code { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--font-mono); tab-size: 4; }
+
+/* thinking diagram */
+.think { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: center; }
+@media (max-width: 640px) { .think { grid-template-columns: 1fr; } }
+ol.flow { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+@media (prefers-reduced-motion: no-preference) { .ray { transition: opacity .2s; } }
+
+.shot { margin: 0; background: #fff; border-radius: 10px; border: 1px solid var(--line); overflow: hidden; }
+.shot img { display: block; width: 100%; height: auto; }
+.part img { width: 54px; height: 40px; object-fit: contain; background: #fff; border-radius: 6px; }
+.dl { display: inline-block; font: 700 1rem var(--font-body); color: #fff; background: var(--accent); border-radius: 10px; padding: 8px 18px; text-decoration: none; }
+.cb { display: inline-block; width: 1.05em; height: 1.05em; border: 2px solid currentColor; border-radius: 3px; vertical-align: -0.18em; margin-right: .3em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div style="display:grid; gap:16px; min-width:0">
+    <p class="mono muted" style="letter-spacing:.06em">NEZHA INVENTOR'S KIT V2 · 走路貓</p>
+    <h1>走路貓：身體</h1>
+    <p class="lead">四隻腳走路，靠「彎腰」轉彎。先把身體組好，試走看看。</p>
+    <div class="chips">
+      <span class="chip">腳的機構：官方 <b>Case 13</b> 機器狗</span>
+      <span class="chip">兩顆馬達：<b>前腳、後腳各一顆</b></span>
+      <span class="chip">灰色伺服：<b>腰</b></span>
+      <span class="chip">全部用套件裡的零件</span>
+    </div>
+  </div>
+  <figure class="shot"><img src="img/hero.png" alt="走路貓身體完成圖：前後兩半各有兩隻腳，中間是灰色伺服當腰，哪吒盒在背上"></figure>
+</header>
+
+<section id="prep">
+<h2><span class="part-no">第 1 部分</span>準備</h2>
+<p>這台要用到套件裡的很多零件，先把探險車拆掉。哪吒盒要先充電。</p>
+<figure class="shot" style="max-width:520px"><img src="img/hero-turn.png" alt="從上面看：前半身往左彎 30 度"><figcaption style="padding:6px 12px 10px">從上面看：伺服把前半身往左彎，貓就會往左轉。</figcaption></figure>
+<h3>零件清單</h3>
+<div class="parts">
+<div class="part"><img src="img/part-motor.png" alt=""><div><span class="q">×2</span> 紅色馬達</div></div>
+<div class="part"><img src="img/part-servo.png" alt=""><div><span class="q">×1</span> 灰色伺服</div></div>
+<div class="part"><img src="img/part-nezha.png" alt=""><div><span class="q">×1</span> 哪吒盒＋micro:bit</div></div>
+<div class="part"><img src="img/part-beam3y.png" alt=""><div><span class="q">×2</span> 黃色 3 孔樑</div></div>
+<div class="part"><img src="img/part-beam3w.png" alt=""><div><span class="q">×2</span> 白色 3 孔樑</div></div>
+<div class="part"><img src="img/part-beam5y.png" alt=""><div><span class="q">×4</span> 黃色 5 孔樑</div></div>
+<div class="part"><img src="img/part-beam5w.png" alt=""><div><span class="q">×2</span> 白色 5 孔樑</div></div>
+<div class="part"><img src="img/part-beam11y.png" alt=""><div><span class="q">×2</span> 黃色 11 孔樑</div></div>
+<div class="part"><img src="img/part-beam15w.png" alt=""><div><span class="q">×4</span> 白色 15 孔樑</div></div>
+<div class="part"><img src="img/part-bluepin.png" alt=""><div><span class="q">×8</span> 藍色長插銷（3 格）</div></div>
+<div class="part"><img src="img/part-pin.png" alt=""><div><span class="q">×26</span> 黑色插銷</div></div>
+<div class="part"><img src="img/part-uframe.png" alt=""><div><span class="q">×7</span> 灰色 U 形框</div></div>
+<div class="part"><img src="img/part-axle2.png" alt=""><div><span class="q">×2</span> 紅色 2 格軸</div></div>
+<div class="part"><img src="img/part-axle5.png" alt=""><div><span class="q">×2</span> 灰色 5 格軸</div></div>
+<div class="part"><img src="img/part-axle9.png" alt=""><div><span class="q">×2</span> 灰色 9 格軸</div></div>
+<div class="part"><img src="img/part-axle12.png" alt=""><div><span class="q">×2</span> 黑色 12 格軸</div></div>
+<div class="part"><img src="img/part-gear20.png" alt=""><div><span class="q">×2</span> 黑色 20 齒傘齒輪</div></div>
+<div class="part"><img src="img/part-bevel12.png" alt=""><div><span class="q">×2</span> 米色 12 齒傘齒輪</div></div>
+<div class="part"><img src="img/part-gear36.png" alt=""><div><span class="q">×1</span> 黑色 36 齒傘齒輪</div></div>
+<div class="part"><img src="img/part-gear40.png" alt=""><div><span class="q">×4</span> 灰色 40 齒齒輪</div></div>
+<div class="part"><img src="img/part-bushfull.png" alt=""><div><span class="q">×2</span> 黑色軸套</div></div>
+<div class="part"><img src="img/part-halfbush.png" alt=""><div><span class="q">×8</span> 黃色半軸套</div></div>
+<div class="part"><img src="img/part-axlepin.png" alt=""><div><span class="q">×4</span> 灰色軸插銷</div></div>
+<div class="part"><img src="img/part-lbeamw.png" alt=""><div><span class="q">×4</span> 白色 L 形樑</div></div>
+</div>
+<div class="note tip"><strong>有些零件會剛好用完</strong><p>40 齒齒輪、12 格軸、5 格軸、白色 15 孔樑、白色 L 形樑、米色傘齒輪、黃色 5 孔樑都是全部用上。</p></div>
+</section>
+<section id="rear">
+<h2><span class="part-no">第 2 部分</span>後半身</h2>
+<p>後半身有一顆馬達負責後腳，還有當「腰」的灰色伺服。第 1～4 步和第 9～13 步從<b>後面</b>看。</p>
+<div class="build">
+<div class="bstep" id="s1">
+  <div class="txt"><p>從<b>後面</b>看。拿一顆紅色馬達：它有十字孔的兩面，十字孔旁邊的洞<b>深淺不一樣</b>。先拿一根藍色長插銷試插，<b>可以插進一整格</b>（插到凸起）的那面朝你。2 根藍色長插銷插進十字孔左右的洞，再套上黃色 3 孔樑。</p><p>藍色插銷有一圈凸起：離凸起<b>比較近</b>的那頭插進馬達，外面要留兩格。</p></div>
+  <figure class="sheet shot"><img src="img/rear-01.png" alt="第 1 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s2">
+  <div class="txt"><p>灰色 U 形框的底邊有 3 個橫的孔：兩邊的孔套進藍色插銷，開口朝外。</p></div>
+  <figure class="sheet shot"><img src="img/rear-02.png" alt="第 2 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s3">
+  <div class="txt"><p>灰色 5 格軸穿過 U 形框中間的孔，插進馬達的十字孔，推到底。</p></div>
+  <figure class="sheet shot"><img src="img/rear-03.png" alt="第 3 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s4">
+  <div class="txt"><p>黑色 20 齒傘齒輪套在軸上，貼著 U 形框；外面再套黑色軸套。</p></div>
+  <figure class="sheet shot"><img src="img/rear-04.png" alt="第 4 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s5">
+  <div class="txt"><p>把馬達轉過來，從<b>前面</b>看。這一面的洞只有半格深，<b>什麼都不插</b>。拿另一個灰色 U 形框，開口朝前，放在馬達前面，跟馬達<b>空一格</b>。</p><p>它先不用接在馬達上，第 8 步的白色樑會把它固定住。</p></div>
+  <figure class="sheet shot"><img src="img/rear-05.png" alt="第 5 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s6">
+  <div class="txt"><p>灰色伺服放進 U 形框中間：伺服的十字孔<b>朝上</b>，而且在<b>離馬達比較遠</b>的那一頭。</p><p>伺服側面那排孔，要對準 U 形框側面的孔。</p></div>
+  <figure class="sheet shot"><img src="img/rear-06.png" alt="第 6 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s7">
+  <div class="txt"><p>4 根藍色長插銷，每邊 2 根：從外面穿過 U 形框側面的孔，插進伺服側面的孔。<b>長的那頭先進去</b>，外面留一格。</p><p>這樣 U 形框和伺服就連在一起了。</p></div>
+  <figure class="sheet shot"><img src="img/rear-07.png" alt="第 7 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s8">
+  <div class="txt"><p>兩邊各放一根白色 15 孔樑（立著放，孔朝側面）。前面：壓進藍色插銷露出來的那一格。後面：黑色插銷穿過白色樑，插進後面 U 形框側面的孔。</p><p>U 形框和馬達之間要<b>空一格</b>，不要貼在一起。</p></div>
+  <figure class="sheet shot"><img src="img/rear-08.png" alt="第 8 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s9">
+  <div class="txt"><p>從<b>後面</b>看。黑色 12 格軸從側面穿過去：白色樑 → U 形框末端的孔 → 米色 12 齒傘齒輪 → 另一邊的 U 形框 → 另一根白色樑。</p><p>米色齒輪要<b>咬住</b>黑色 20 齒齒輪。</p></div>
+  <figure class="sheet shot"><img src="img/rear-09.png" alt="第 9 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s10">
+  <div class="txt"><p>兩邊各一根黃色 5 孔樑：用黑色插銷固定在白色樑上，軸穿過黃色樑最後一個孔。軸的兩頭各套一個黃色半軸套。</p></div>
+  <figure class="sheet shot"><img src="img/rear-10.png" alt="第 10 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s11">
+  <div class="txt"><p>兩個灰色 40 齒齒輪套在軸的兩頭，軸頭要和齒輪外面<b>切齊</b>。</p><p>灰色軸插銷的十字那頭，插進齒輪中心旁邊的十字孔：<b>一邊插在中心正下方，另一邊插在中心正上方</b>。</p></div>
+  <figure class="sheet shot"><img src="img/rear-11.png" alt="第 11 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s12">
+  <div class="txt"><p>白色 L 形樑當腳：長邊最上面的孔套在軸插銷上，短邊朝<b>前</b>。短邊的兩個孔各插一根黑色插銷，朝外。</p></div>
+  <figure class="sheet shot"><img src="img/rear-12.png" alt="第 12 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s13">
+  <div class="txt"><p>灰色 U 形框當腳掌：平放，底邊的兩個孔套在腳的插銷上，開口朝外。<b>後半身完成。</b></p></div>
+  <figure class="sheet shot"><img src="img/rear-13.png" alt="第 13 步組裝圖" loading="lazy"></figure>
+</div>
+</div>
+</section>
+<section id="front">
+<h2><span class="part-no">第 3 部分</span>前半身</h2>
+<p>前半身跟官方 Case 13 的狗前半一樣，只是用自己的一顆馬達。</p>
+<div class="build">
+<div class="bstep" id="s14">
+  <div class="txt"><p>換另一顆紅色馬達。跟後半身第 1 步一樣：<b>可以插進一整格</b>的那面朝前，裝 2 根藍色長插銷和黃色 3 孔樑。</p></div>
+  <figure class="sheet shot"><img src="img/front-01.png" alt="第 14 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s15">
+  <div class="txt"><p>跟第 2 步一樣，裝 U 形框。</p></div>
+  <figure class="sheet shot"><img src="img/front-02.png" alt="第 15 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s16">
+  <div class="txt"><p>跟第 3、4 步一樣：5 格軸、20 齒傘齒輪、軸套。這顆馬達的另一面<b>什麼都不裝</b>。</p></div>
+  <figure class="sheet shot"><img src="img/front-03.png" alt="第 16 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s17">
+  <div class="txt"><p>兩邊各一根白色 3 孔樑（立著放）：黑色插銷穿過樑的第一個孔，插進 U 形框側面靠馬達的那個孔。</p></div>
+  <figure class="sheet shot"><img src="img/front-04.png" alt="第 17 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s18">
+  <div class="txt"><p>黑色 12 格軸穿過白色樑最前面的孔和 U 形框末端的孔，中間套米色傘齒輪（跟第 9 步一樣）。</p></div>
+  <figure class="sheet shot"><img src="img/front-05.png" alt="第 18 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s19">
+  <div class="txt"><p>兩邊各一根黃色 5 孔樑，往馬達那邊伸：黑色插銷固定在白色樑中間的孔，軸穿過黃色樑最前面的孔。軸頭套半軸套。</p></div>
+  <figure class="sheet shot"><img src="img/front-06.png" alt="第 19 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s20">
+  <div class="txt"><p>40 齒齒輪和軸插銷，跟第 11 步一樣：<b>一邊在下、一邊在上</b>。</p></div>
+  <figure class="sheet shot"><img src="img/front-07.png" alt="第 20 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s21">
+  <div class="txt"><p>腳，跟第 12 步一樣，短邊朝<b>前</b>。</p></div>
+  <figure class="sheet shot"><img src="img/front-08.png" alt="第 21 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s22">
+  <div class="txt"><p>腳掌，跟第 13 步一樣。<b>前半身完成。</b></p></div>
+  <figure class="sheet shot"><img src="img/front-09.png" alt="第 22 步組裝圖" loading="lazy"></figure>
+</div>
+</div>
+</section>
+<section id="program">
+<h2><span class="part-no">第 4 部分</span>下載程式，讓腰回正</h2>
+<p>裝腰的齒輪之前，伺服要先轉到正中間，前後半身才會是直的。</p>
+<div class="build"><div class="bstep"><div class="txt">
+<ol>
+  <li>把 <b>CAT-TEST.hex</b>（家長會給你）拖進 MICROBIT 磁碟。也可以在網頁最下面按「複製程式」，貼到 makecode.microbit.org 新專案的 JavaScript 分頁（要先加 nezha 擴充），再切回積木、下載。</li>
+  <li>micro:bit 插進哪吒盒。灰色伺服的線插 <b>S1</b>（跟探險車一樣的插法）。</li>
+  <li>打開哪吒盒電源，等 2 秒：伺服會轉到正中間，螢幕出現睡覺的臉。</li>
+  <li>關掉電源。<b>之後不要用手轉伺服的十字孔。</b></li>
+</ol></div>
+<div class="txt"><div class="note warn"><strong>為什麼？</strong><p>伺服只記得「轉到幾度」，不知道身體是不是直的。先讓它停在正中間再接上前半身，貓伸直的時候伺服剛好在中間，往左、往右都彎得過去。</p></div></div>
+</div></div>
+</section>
+<section id="join">
+<h2><span class="part-no">第 5 部分</span>腰和背</h2>
+<p>伺服上下兩個十字孔都裝東西，像夾子一樣把前半身夾住。前半身會繞著伺服的十字孔左右擺。</p>
+<div class="build">
+<div class="bstep" id="s23">
+  <div class="txt"><p><b>先做完上面「讓腰回正」那一步。</b>拿後半身：紅色 2 格軸插進伺服上面和下面的十字孔。</p><p>上面的軸套黑色 36 齒齒輪：齒輪上的 2 個圓孔要<b>左右</b>排（跟身體的方向垂直）。<b>不要轉到伺服</b>。</p></div>
+  <figure class="sheet shot"><img src="img/waist-01.png" alt="第 23 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s24">
+  <div class="txt"><p>白色 5 孔樑橫放在齒輪上：第 2、4 個孔用黑色插銷插進齒輪的圓孔。最外面兩個孔各插一根黑色插銷，<b>朝上</b>。</p></div>
+  <figure class="sheet shot"><img src="img/waist-02.png" alt="第 24 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s25">
+  <div class="txt"><p>從<b>下面</b>看。另一根白色 5 孔樑橫放，中間的孔套在下面的紅色軸上。最外面兩個孔各插一根黑色插銷，<b>朝下</b>。</p></div>
+  <figure class="sheet shot"><img src="img/waist-03.png" alt="第 25 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s26">
+  <div class="txt"><p>前半身放在前面，兩半排成一直線。兩根白色 15 孔樑平放：後端壓進上一步朝上的插銷，前端蓋在前半身的 U 形框上。</p></div>
+  <figure class="sheet shot"><img src="img/join-01.png" alt="第 26 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s27">
+  <div class="txt"><p>灰色 9 格軸先套一個黃色半軸套，從上面穿過白色樑和前半身 U 形框的直孔；U 形框下面再套一個半軸套。兩邊都做。</p></div>
+  <figure class="sheet shot"><img src="img/join-02.png" alt="第 27 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s28">
+  <div class="txt"><p>從<b>下面</b>看。兩根黃色 11 孔樑：後端壓進朝下的插銷，前端套進 9 格軸的下端。</p></div>
+  <figure class="sheet shot"><img src="img/join-03.png" alt="第 28 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s29">
+  <div class="txt"><p>白色樑上插 4 根黑色插銷（朝上），把哪吒盒壓上去，micro:bit 插好。</p><p>彎腰的時候，哪吒盒如果會碰到後面的東西，把 4 根插銷一起往前移一格。</p></div>
+  <figure class="sheet shot"><img src="img/top-01.png" alt="第 29 步組裝圖" loading="lazy"></figure>
+</div>
+</div>
+</section>
+<section id="wiring">
+<h2><span class="part-no">第 6 部分</span>接線</h2>
+<div class="ports">
+  <div class="port"><span class="tag m">M1</span><span>前面的紅色馬達</span></div>
+  <div class="port"><span class="tag m">M2</span><span>後面的紅色馬達</span></div>
+  <div class="port"><span class="tag s">S1</span><span>灰色伺服（腰）</span></div>
+</div>
+<div class="note warn"><strong>線要留鬆</strong><p>後面的馬達和伺服的線會經過腰。彎腰的時候線不能被拉緊，也不能卡進齒輪或腳。可以用橡皮筋把多出來的線綁在白色樑上。</p></div>
+</section>
+<section id="test">
+<h2><span class="part-no">第 7 部分</span>試走</h2>
+<p>先把貓<b>拿在手上</b>（腳懸空）做檢查，再放到地上走。</p>
+<div class="tbl"><table class="obs">
+<tr><th>做什麼</th><th>螢幕</th><th>應該看到</th><th>不對的話</th></tr>
+<tr><td>開機</td><td>睡覺的臉</td><td>腰是直的</td><td>改 <code>WAIST_CENTER</code>（往左歪就減 4，往右歪就加 4）</td></tr>
+<tr><td rowspan="5">按 A+B 檢查</td><td>1</td><td>只有前腳在動，腳往「走向前」的方向畫圈</td><td>改 <code>FRONT_FORWARD</code> 為 -1</td></tr>
+<tr><td>2</td><td>只有後腳在動，方向也是往前走</td><td>改 <code>REAR_FORWARD</code> 為 -1</td></tr>
+<tr><td>L</td><td>前半身往<b>左</b>彎</td><td>改 <code>WAIST_LEFT_SIGN</code> 為 -1</td></tr>
+<tr><td>R</td><td>前半身往右彎</td><td></td></tr>
+<tr><td>勾勾</td><td>腰回正</td><td></td></tr>
+<tr><td>放地上，按 A</td><td>笑臉</td><td>往前走；再按 A 停</td><td></td></tr>
+<tr><td>按 B，再按 A</td><td>L</td><td>邊走邊往左轉</td><td></td></tr>
+</table></div>
+<p class="muted">改數字：把 hex 拖進 makecode.microbit.org，在「當啟動時」最上面找到那個名字，改完再下載。</p>
+<h3>請回報</h3>
+<div class="tbl"><table>
+<tr><td><span class="cb"></span>走得動嗎？大概多久走 1 公尺？</td></tr>
+<tr><td><span class="cb"></span>會不會一直往某一邊偏？</td></tr>
+<tr><td><span class="cb"></span>腳有沒有互相撞到、卡住，或拖到地板？</td></tr>
+<tr><td><span class="cb"></span>彎腰之後走，會轉彎嗎？大概轉多大的圈？</td></tr>
+<tr><td><span class="cb"></span>腰（伺服那裡）會不會晃、會不會下垂？</td></tr>
+<tr><td><span class="cb"></span>哪個零件常常掉下來？</td></tr>
+<tr><td><span class="cb"></span>拍一段走路的影片</td></tr>
+</table></div>
+</section>
+<section id="code">
+<h2><span class="part-no">附錄</span>程式（CAT-TEST）</h2>
+<div class="codebar"><span class="muted">178 行，可以轉成積木</span><button class="copy" id="copyBtn" type="button">複製程式</button></div>
+<pre class="code" id="codeBox">/**
+ * 走路貓 身體測試
+ * 接線：前面的馬達 → M1　後面的馬達 → M2　腰的灰色伺服 → S1
+ * 需要的擴充：nezha（在 MakeCode「擴充功能」搜尋 nezha）
+ *
+ * 按鍵：
+ *   開機　腰轉到正中間（裝腰的齒輪之前，要先開機一次）
+ *   A　　走／停
+ *   B　　腰：往左彎 → 回正 → 往右彎 → 回正（每按一次換下一個）。走路的時候也可以按，就會轉彎
+ *   A+B　（停著的時候）檢查：只動前腳 3 秒 → 只動後腳 3 秒 → 腰往左 → 往右 → 回正
+ *        檢查到一半按 A：馬上停
+ */
+
+// ================= 設定區：依照「檢查」的結果修改 =================
+const FRONT_FORWARD = 1      // 檢查「1」前腳如果往後退，改成 -1
+const REAR_FORWARD = 1       // 檢查「2」後腳如果往後退，改成 -1
+const WAIST_CENTER = 180     // 腰伸直時的伺服角度；組好後如果腰歪一邊，調這個數字（一次加減 4）
+const WAIST_LEFT_SIGN = 1    // 第一次按 B 應該往「左」彎；如果往右彎，改成 -1
+const WAIST_TURN = 30        // 轉彎時腰彎幾度
+const WALK_SPEED = 60        // 走路的馬達速度 %
+
+// 螢幕上的圖案
+const ICON_ASLEEP = images.iconImage(IconNames.Asleep)
+const ICON_HAPPY = images.iconImage(IconNames.Happy)
+const ICON_YES = images.iconImage(IconNames.Yes)
+const TEXT_ONE = images.createImage(`
+    . . # . .
+    . # # . .
+    . . # . .
+    . . # . .
+    . # # # .
+    `)
+const TEXT_TWO = images.createImage(`
+    . # # # .
+    . . . . #
+    . . # # .
+    . # . . .
+    . # # # #
+    `)
+const TEXT_L = images.createImage(`
+    . # . . .
+    . # . . .
+    . # . . .
+    . # . . .
+    . # # # .
+    `)
+const TEXT_R = images.createImage(`
+    . # # # .
+    . # . . #
+    . # # # .
+    . # . # .
+    . # . . #
+    `)
+const TEXT_I = images.createImage(`
+    . . # . .
+    . . # . .
+    . . # . .
+    . . # . .
+    . . # . .
+    `)
+
+// 按鈕只「登記要做什麼」，真正的動作由最下面的主迴圈去做
+const ASK_NONE = 0
+const ASK_WALK = 1
+const ASK_WAIST = 2
+const ASK_TEST = 3
+let ask = ASK_NONE
+let walking = false
+let testing = false
+let stopTest = false
+let waistStep = 0            // 0 正、1 左、2 正、3 右
+
+// ---------------- 馬達和腰 ----------------
+function setLegs(front: number, rear: number) {
+    neZha.setMotorSpeed(neZha.MotorList.M1, front * FRONT_FORWARD)
+    neZha.setMotorSpeed(neZha.MotorList.M2, rear * REAR_FORWARD)
+}
+
+function stopLegs() {
+    setLegs(0, 0)
+}
+
+// rel：往左彎幾度（負的往右）
+function waist(rel: number) {
+    neZha.setServoAngel(neZha.ServoTypeList._360, neZha.ServoList.S1, WAIST_CENTER + rel * WAIST_LEFT_SIGN)
+}
+
+function showWaist() {
+    if (waistStep == 1) TEXT_L.showImage(0, 0)
+    else if (waistStep == 3) TEXT_R.showImage(0, 0)
+    else TEXT_I.showImage(0, 0)
+}
+
+function showState() {
+    if (walking) ICON_HAPPY.showImage(0, 0)
+    else ICON_ASLEEP.showImage(0, 0)
+}
+
+// 等 ms 毫秒；檢查中按了 A 就提早結束，回傳 false
+function wait(ms: number): boolean {
+    let t0 = input.runningTime()
+    while (input.runningTime() - t0 &lt; ms) {
+        if (stopTest) return false
+        basic.pause(20)
+    }
+    return true
+}
+
+function selfTest() {
+    TEXT_ONE.showImage(0, 0)
+    setLegs(WALK_SPEED, 0)              // 只有前腳在走：應該是「往前走」的方向
+    if (!wait(3000)) return
+    stopLegs()
+    if (!wait(800)) return
+    TEXT_TWO.showImage(0, 0)
+    setLegs(0, WALK_SPEED)              // 只有後腳在走：也應該是「往前走」的方向
+    if (!wait(3000)) return
+    stopLegs()
+    if (!wait(800)) return
+    TEXT_L.showImage(0, 0)
+    waist(WAIST_TURN)                // 前半身應該往「左」彎
+    if (!wait(1500)) return
+    TEXT_R.showImage(0, 0)
+    waist(0 - WAIST_TURN)            // 往「右」彎
+    if (!wait(1500)) return
+    TEXT_I.showImage(0, 0)
+    waist(0)                         // 回正：前後半身應該排成一直線
+    if (!wait(1000)) return
+    ICON_YES.showImage(0, 0)
+}
+
+input.onButtonPressed(Button.A, function () {
+    if (testing) stopTest = true
+    else ask = ASK_WALK
+})
+
+input.onButtonPressed(Button.B, function () {
+    if (!testing) ask = ASK_WAIST
+})
+
+input.onButtonPressed(Button.AB, function () {
+    if (!testing &amp;&amp; !walking) ask = ASK_TEST
+})
+
+stopLegs()
+waist(0)
+ICON_ASLEEP.showImage(0, 0)
+
+basic.forever(function () {
+    if (ask == ASK_WALK) {
+        ask = ASK_NONE
+        walking = !walking
+        if (walking) setLegs(WALK_SPEED, WALK_SPEED)
+        else stopLegs()
+        showState()
+    } else if (ask == ASK_WAIST) {
+        ask = ASK_NONE
+        waistStep = (waistStep + 1) % 4
+        if (waistStep == 1) waist(WAIST_TURN)
+        else if (waistStep == 3) waist(0 - WAIST_TURN)
+        else waist(0)
+        showWaist()
+        basic.pause(600)
+        showState()
+    } else if (ask == ASK_TEST) {
+        ask = ASK_NONE
+        testing = true
+        stopTest = false
+        selfTest()
+        stopLegs()
+        waist(0)
+        waistStep = 0
+        testing = false
+        basic.pause(800)
+        showState()
+    }
+    basic.pause(20)
+})
+</pre>
+<script>{const b=document.getElementById('copyBtn');b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('codeBox').textContent);b.textContent='已複製'}catch(e){b.textContent='請手動選取複製'}setTimeout(()=>{b.textContent='複製程式'},2500)})}</script>
+</section>
+<section id="grownup">
+<h2><span class="part-no">給大人</span>還不知道的事</h2>
+<p>這台是用官方 Case 13 的腳機構改的，<b>還沒有實際組過</b>。圖是照 3D 模型畫的，腳的機構有和官方步驟圖疊在一起比對過尺寸。只有實際組起來才知道的：</p>
+<ul>
+  <li>前腳和後腳各用一顆馬達，步伐不會同步，走起來可能比官方的狗更晃。</li>
+  <li>腰全靠伺服的輸出軸撐住前後兩半，可能會晃或往下垂。</li>
+  <li>36 齒齒輪和下面那根 5 孔樑直接貼著伺服轉，可能會有摩擦。</li>
+  <li>哪吒盒底下的孔位沒有官方尺寸圖，位置可能要前後移一格。</li>
+  <li>身體最低的地方（馬達底部、下面的黃色樑）離地大約 8～16 mm。</li>
+</ul>
+<p>回報上面「請回報」那幾項，會依照結果再改身體。</p>
+</section>
+</div>
+</body>
+</html>
