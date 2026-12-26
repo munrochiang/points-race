@@ -131,6 +131,7 @@ ol.flow { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
 
 .shot { margin: 0; background: #fff; border-radius: 10px; border: 1px solid var(--line); overflow: hidden; }
 .shot img { display: block; width: 100%; height: auto; }
+.shot.zoom { max-width: 440px; margin-top: 10px; }
 .part img { width: 54px; height: 40px; object-fit: contain; background: #fff; border-radius: 6px; }
 .dl { display: inline-block; font: 700 1rem var(--font-body); color: #fff; background: var(--accent); border-radius: 10px; padding: 8px 18px; text-decoration: none; }
 .cb { display: inline-block; width: 1.05em; height: 1.05em; border: 2px solid currentColor; border-radius: 3px; vertical-align: -0.18em; margin-right: .3em; }
@@ -233,7 +234,7 @@ ol.flow { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
   <figure class="sheet shot"><img src="img/rear-10.png" alt="第 10 步組裝圖" loading="lazy"></figure>
 </div>
 <div class="bstep" id="s11">
-  <div class="txt"><p>兩個灰色 40 齒齒輪套在軸的兩頭，軸頭要和齒輪外面<b>切齊</b>。</p><p>灰色軸插銷的十字那頭，插進齒輪中心旁邊的十字孔：<b>一邊插在中心正下方，另一邊插在中心正上方</b>。</p></div>
+  <div class="txt"><p>兩個灰色 40 齒齒輪套在軸的兩頭，軸頭要和齒輪外面<b>切齊</b>。</p><p>灰色軸插銷的十字那頭，插進<b>緊貼中心的小圓孔</b>（中心旁邊有 4 個）。<b>不要插十字孔。</b></p><p>兩邊要插在<b>相反</b>的孔：一邊在中心的斜上方，另一邊就在斜下方。</p><p>十字頭在圓孔裡鬆鬆的、會轉，這是對的：這樣腳才會自己垂著。</p><figure class="shot zoom"><img src="img/rear-11-zoom.png" alt="放大看：軸插銷插在緊貼中心的圓孔，不是十字孔" loading="lazy"></figure></div>
   <figure class="sheet shot"><img src="img/rear-11.png" alt="第 11 步組裝圖" loading="lazy"></figure>
 </div>
 <div class="bstep" id="s12">
@@ -279,7 +280,7 @@ ol.flow { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
   <figure class="sheet shot"><img src="img/front-06.png" alt="第 20 步組裝圖" loading="lazy"></figure>
 </div>
 <div class="bstep" id="s21">
-  <div class="txt"><p>40 齒齒輪和軸插銷，跟第 11 步一樣：<b>一邊在下、一邊在上</b>。</p></div>
+  <div class="txt"><p>40 齒齒輪和軸插銷，跟第 11 步一樣：插在<b>緊貼中心的小圓孔</b>，兩邊插<b>相反</b>的孔。</p></div>
   <figure class="sheet shot"><img src="img/front-07.png" alt="第 21 步組裝圖" loading="lazy"></figure>
 </div>
 <div class="bstep" id="s22">
@@ -579,7 +580,8 @@ basic.forever(function () {
   <li>腰全靠伺服的輸出軸讓前半身左右擺，可能會晃。背的重量壓在前半身的黃色樑上。</li>
   <li>36 齒齒輪和下面那根 5 孔樑直接貼著伺服轉，可能會有摩擦。</li>
   <li>哪吒盒底下的孔位沒有官方尺寸圖，位置可能要前後移一格。</li>
-  <li>身體最低的地方（9 格軸下端的黃色半軸套）離地大約 12 mm。</li>
+  <li>身體最低的地方（9 格軸下端的黃色半軸套）離地大約 4～10 mm，左右腳交換的那一瞬間最低。地毯或門檻可能會卡。</li>
+  <li>灰色軸插銷的十字頭是插在 40 齒齒輪的<b>圓孔</b>裡（官方第 21 步就是這樣），可以空轉，腳才會自己垂著；但它沒有被卡住，腳有可能往外滑出來。會掉的話請回報。</li>
 </ul>
 <p>回報上面「請回報」那幾項，會依照結果再改身體。</p>
 </section>
