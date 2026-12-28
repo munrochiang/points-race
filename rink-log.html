@@ -19,6 +19,7 @@
     --text-dim: #8a8f96;
     --success: #4f7f6a;
     --warn: #b89a5a;
+    --lead: #7fa7c9;
     --radius: 12px;
   }
 
@@ -52,11 +53,10 @@
   .header h1 { font-size: 16px; font-weight: 700; white-space: nowrap; }
   .clock { font-variant-numeric: tabular-nums; color: var(--text-dim); font-size: 13px; }
 
-
   /* ── Main ── */
-  .main { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px; }
+  .main { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
 
-  .setbtn { background: var(--card); padding: 12px; font-size: 18px; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+  .setbtn { background: var(--card); padding: 10px 12px; font-size: 18px; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
   .setbtn small { color: var(--text-dim); font-weight: 400; font-size: 13px; }
 
   .btn {
@@ -68,40 +68,57 @@
   .btn-outline { background: transparent; border: 1.5px solid rgba(255,255,255,0.25); padding: 8px 12px; font-size: 14px; }
   .btn-small { background: var(--card); padding: 8px 12px; font-size: 14px; }
 
-  .lap { display: flex; gap: 8px; min-height: 34vh; }
+  /* 過線最常按（約開始／結束的 5 倍）→ 右邊、比較寬 */
+  .lap { display: flex; gap: 8px; min-height: 30vh; }
   .half {
-    flex: 1; background: var(--accent); border-radius: 16px;
+    background: var(--accent); border-radius: 16px; min-width: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
     box-shadow: 0 4px 14px rgba(0,0,0,0.35);
   }
-  .half .big { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  #startBtn { flex: 2; }
+  #lapBtn { flex: 3; }
+  .half .big { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
   .half .label { font-size: 20px; font-weight: 800; letter-spacing: 3px; }
   .half .sub { font-size: 13px; opacity: 0.85; font-variant-numeric: tabular-nums; text-align: center; padding: 0 6px; }
+  .half .label small { font-size: 14px; letter-spacing: 0; font-weight: 600; margin-left: 4px; }
+  .half .stat { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; padding: 0 6px; line-height: 1.35; }
+  .half .stat b { color: var(--warn); }
   .half.flash { filter: brightness(1.5); }
   .half.running { background: #35584b; }
   .half.off { background: #22262b; color: var(--text-dim); box-shadow: none; }
   .lapbtn { background: #333a44; }
-  .chips h3 { width: 100%; font-size: 13px; font-weight: 400; color: var(--text-dim); margin-top: 4px; }
-  .chips .chip.untimed { background: #2c3139; }
 
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .ev {
-    background: var(--card);
-    padding: 20px 4px;
-    font-size: 22px;
-    border-radius: 12px;
-  }
+  /* 圈速列：新的在上，往下捲到第 1 圈；不是按鈕，點到不會記過線 */
+  .laps { background: var(--surface); border-radius: var(--radius); padding: 6px 8px; }
+  .laps-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--text-dim); padding: 0 2px 4px; }
+  .laps-head b { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .laps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; max-height: 92px; overflow-y: auto;
+               -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+  .lc { background: var(--card); border-radius: 6px; padding: 4px 6px; font-size: 16px; font-weight: 700;
+        font-variant-numeric: tabular-nums; display: flex; justify-content: space-between; align-items: baseline; }
+  .lc i { font-style: normal; font-size: 11px; font-weight: 400; color: var(--text-dim); }
+  .lc.lead { box-shadow: inset 0 -2px 0 var(--lead); }
+  .lc.slow { color: var(--warn); }
+  .laps-empty { grid-column: 1 / -1; color: var(--text-dim); font-size: 13px; padding: 4px 2px; }
+
+  /* 事件鍵：跟、帶最常用 → 大；備註次之；掉隊、開放超越、異常很少用 → 小 */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row4 { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 8px; }
+  .ev { background: var(--card); border-radius: 12px; }
+  .ev.big { padding: 18px 4px; font-size: 24px; }
+  .ev.sm { padding: 12px 2px; font-size: 15px; }
   .ev.bad { background: #4a3034; }
   .ev.warn { background: #45403a; }
   .ev.good { background: #2f4a44; }
   .ev.hit { filter: brightness(1.8); }
-  .ev.wide { grid-column: 1 / -1; padding: 14px 4px; }
+  .ev.on { box-shadow: inset 0 0 0 2px var(--lead); }
+  .ev.on::after { content: ' 中'; font-size: 13px; color: var(--lead); }
 
   .tools { display: flex; gap: 8px; }
   .tools .btn { flex: 1; }
 
   /* ── Log ── */
-  .log { flex: 1; min-height: 120px; max-height: 32vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  .log { flex: 1; min-height: 90px; max-height: 26vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
          background: var(--surface); border-radius: var(--radius); padding: 4px 0; }
   .row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid rgba(255,255,255,0.05);
          font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -118,7 +135,13 @@
            padding-bottom: calc(16px + env(safe-area-inset-bottom)); max-height: 85vh; overflow-y: auto; }
   .sheet h2 { font-size: 16px; margin-bottom: 12px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .chip { background: var(--card); padding: 12px 16px; font-size: 17px; border-radius: 10px; }
+  .chips h3 { width: 100%; font-size: 13px; font-weight: 400; color: var(--text-dim); margin-top: 4px; }
+  .chip { background: #3a4350; padding: 12px 16px; font-size: 17px; border-radius: 10px; }
+  .chip.untimed { background: #2c3139; }
+  .chip small { display: block; font-size: 11px; font-weight: 400; color: var(--text-dim); margin-top: 2px; }
+  .chips.top { display: grid; grid-template-columns: 1fr 1fr; }
+  .chips.top h3 { grid-column: 1 / -1; }
+  .chips.top .chip { padding: 14px 8px; font-size: 18px; }
   .field { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 15px; }
   .field label { width: 44px; }
   .field input[type=range] { flex: 1; }
@@ -130,9 +153,10 @@
   .stack { display: flex; flex-direction: column; gap: 8px; }
   .stack .btn { padding: 14px; font-size: 16px; }
   .btn-primary { background: var(--accent); }
+  .btn-primary.done { background: var(--success); }
   .btn-danger { background: #5a3338; }
   .hint { color: var(--text-dim); font-size: 13px; margin-top: 8px; line-height: 1.5; }
-  textarea.out { width: 100%; height: 120px; font-family: monospace; font-size: 11px; margin: 8px 0;
+  textarea.out { width: 100%; height: 100px; font-family: monospace; font-size: 11px; margin: 8px 0;
                  background: #0e1012; color: var(--text); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 6px; }
 
   .toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); background: #3a4a44; color: var(--text);
@@ -157,23 +181,30 @@
       <div class="sub" id="startInfo">總時</div>
     </button>
     <button class="btn half lapbtn" id="lapBtn">
-      <div class="label">過線</div>
+      <div class="label" id="lapLabel">過線</div>
       <div class="big" id="lapClock">0.0</div>
-      <div class="sub" id="lapInfo">第 0 圈</div>
+      <div class="stat" id="lapStat"></div>
     </button>
   </div>
 
-  <div class="grid">
-    <button class="btn ev" data-ev="帶">帶</button>
-    <button class="btn ev" data-ev="跟">跟</button>
-    <button class="btn ev good" data-ev="開放超越">開放超越</button>
-    <button class="btn ev warn" data-ev="掉隊">掉隊</button>
-    <button class="btn ev bad wide" id="abn">異常</button>
+  <div class="laps">
+    <div class="laps-head"><span id="lapsTitle">圈速</span><span id="lapsAvg"></span></div>
+    <div class="laps-grid" id="lapsGrid"></div>
+  </div>
+
+  <div class="pair">
+    <button class="btn ev big" data-ev="帶">帶</button>
+    <button class="btn ev big" data-ev="跟">跟</button>
+  </div>
+  <div class="row4">
+    <button class="btn ev sm" id="note">＋備註</button>
+    <button class="btn ev sm warn" data-ev="掉隊">掉隊</button>
+    <button class="btn ev sm good" data-ev="開放超越">開放超越</button>
+    <button class="btn ev sm bad" id="abn">異常</button>
   </div>
 
   <div class="tools">
     <button class="btn btn-outline" id="undo">↶ 復原</button>
-    <button class="btn btn-outline" id="note">＋備註</button>
     <button class="btn btn-outline" id="finish">收操</button>
     <button class="btn btn-outline" id="export">匯出</button>
   </div>
@@ -185,7 +216,8 @@
 <div class="sheet-bg" id="setSheet">
   <div class="sheet">
     <h2>下一組是什麼</h2>
-    <div class="chips" id="setChips"></div>
+    <div class="chips top" id="setTop"></div>
+    <div class="chips" id="setMore"></div>
     <div class="field"><label>其他</label><input type="text" id="setCustom" placeholder="自訂名稱"><button class="btn btn-small" id="setCustomOk">選這個</button></div>
     <div class="field"><label></label><label style="width:auto"><input type="checkbox" id="setCustomUntimed"> 自訂組不計時，只記起訖</label></div>
     <button class="btn btn-outline" style="width:100%" data-close>取消</button>
@@ -197,6 +229,7 @@
   <div class="sheet">
     <h2>異常：是哪一種（時間已記在按下的瞬間）</h2>
     <div class="chips" id="abnChips">
+      <button class="btn chip" data-n="教練叫下">教練叫下</button>
       <button class="btn chip" data-n="喘">喘</button>
       <button class="btn chip" data-n="摔">摔</button>
       <button class="btn chip" data-n="痛">痛</button>
@@ -239,17 +272,18 @@
   <div class="sheet">
     <h2>匯出</h2>
     <div class="field"><label>選手</label><input type="text" id="athlete" placeholder="毛／爪"></div>
-    <div class="stack">
-      <button class="btn btn-primary" id="shareBtn">分享 JSON 檔</button>
-      <button class="btn btn-small" id="copyBtn">複製 JSON 文字</button>
+    <div class="hint" id="sizeHint"></div>
+    <div class="stack" id="copyBtns"></div>
+    <div class="stack" style="margin-top:8px">
+      <button class="btn btn-small" id="shareBtn">分享完整 JSON 檔</button>
       <button class="btn btn-small" id="csvBtn">下載 CSV</button>
       <button class="btn btn-danger" id="clearBtn">清除全部紀錄</button>
       <button class="btn btn-outline" data-close>關閉</button>
     </div>
     <textarea class="out" id="outText" readonly></textarea>
     <div class="hint">
-      每筆都是手機的絕對時間（epoch ms），兩支手機各記一個孩子、各自匯出，合併時直接用時間對齊。
-      上課前請確認兩支手機時間都是自動校時。
+      複製的是精簡格式（同樣的時間資料，字數約原本的五分之一）；LINE 一則最多 10,000 字，超過會自動分成幾段，每段各貼一則。
+      每筆都是手機的絕對時間，兩支手機各記一個孩子、各自匯出，合併時直接用時間對齊。上課前請確認手機時間是自動校時。
     </div>
   </div>
 </div>
@@ -259,12 +293,18 @@
 <script>
 (() => {
   const KEY = 'rink-log:v1';
+  const USAGE_KEY = 'rink-log:usage';
   // 距離組：name → 預期過線次數（500+D 從半圈處起跑，過線 0.5/1.5/2.5 共 3 次）
   const DIST = { '200': 1, '500+D': 3, '1000': 5, '2000': 10, '3000': 15, '4000': 20, '5000': 25, '6000': 30, '10000': 50 };
   // 計時組：壓每次過線；不計時組：只記開始與結束時間
-  // 未知距離：壓每次過線但不自動結束，用「結束組」收尾
+  // 未知距離：壓每次過線但不自動結束，用「結束」收尾
   const TIMED_SETS = ['未知距離', ...Object.keys(DIST)];
-  const UNTIMED_SETS = ['大圈跑步', '熱身溜冰', '布鞋基本動作', '溜冰鞋基本動作', '起跑', '變位練習', '後超越', '接力', '緩和'];
+  const UNTIMED_SETS = ['熱身伸展', '大圈跑步', '熱身溜冰', '布鞋基本動作', '溜冰鞋基本動作', '起跑', '變位練習', '後超越', '接力', '緩和'];
+  // 2026/11/26–12/27 共 28 份紀錄裡各組用過幾次；選組清單照「這個 + 這支手機之後用的次數」排序
+  const SEED = { '未知距離': 65, '溜冰鞋基本動作': 47, '熱身溜冰': 25, '200': 13, '布鞋基本動作': 12,
+                 '起跑': 7, '1000': 6, '熱身伸展': 5, '大圈跑步': 3, '接力': 2, '500+D': 1, '2000': 1, '緩和': 1 };
+  const TOP_N = 6;
+  const SPLIT_AT = 9000;   // LINE 一則上限 10,000 字，留餘裕
   const $ = id => document.getElementById(id);
 
   // ── state ──
@@ -272,20 +312,32 @@
   // type: set | start | set_end | lap | <event name> | note | finish
   // set 與 start 同時寫入（按「開始」那一刻）；pending = 下一組要用的組別，未選就是未知距離
   const DEFAULT_SET = { text: '未知距離', timed: true };
-  let state = load() || { athlete: '', pending: null, events: [] };
+  let state = load(KEY) || { athlete: '', pending: null, events: [] };
   state.pending = state.pending || null;
+  let usage = load(USAGE_KEY) || {};
 
-  function load() {
-    try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; }
+  function load(k) {
+    try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; }
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function saveUsage() {
+    try { localStorage.setItem(USAGE_KEY, JSON.stringify(usage)); } catch (e) {}
   }
 
   // ── helpers ──
   const pad = n => String(n).padStart(2, '0');
   const hms = t => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
-  const sec = ms => (ms / 1000).toFixed(1);
+  // 時間顯示：<1 分 21.7｜<10 分 1:42.7｜<1 小時 38:05｜之後 1:02:03
+  function fmt(ms) {
+    const ds = Math.round(Math.max(0, ms) / 100);           // 十分之一秒
+    if (ds < 600) return (ds / 10).toFixed(1);
+    if (ds < 6000) { const m = Math.floor(ds / 600), r = ds - m * 600; return `${m}:${pad(Math.floor(r / 10))}.${r % 10}`; }
+    const s = Math.floor(ds / 10), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
+  }
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const allEvents = () => state.events;
 
   // the open set (last set without a later set_end)
@@ -311,6 +363,32 @@
     return allEvents().filter(e => e.type === 'lap' && e.t >= st.t);
   }
 
+  // 每一組（從「開始」到「結束」）的圈速，以及壓過線當下是帶還是跟
+  function groups() {
+    const gs = []; let g = null, setEv = null;
+    for (const e of state.events) {
+      if (e.type === 'set') { setEv = e; g = null; }
+      else if (e.type === 'start') { g = { start: e, set: setEv, laps: [], mode: null, end: null }; gs.push(g); }
+      else if (!g) continue;
+      else if (e.type === '帶' || e.type === '跟') g.mode = e.type;
+      else if (e.type === 'lap') {
+        const prev = g.laps.length ? g.laps[g.laps.length - 1].t : g.start.t;
+        g.laps.push({ n: e.lap, t: e.t, split: e.t - prev, mode: g.mode });
+      }
+      else if (e.type === 'set_end') { g.end = e; g = null; }
+    }
+    return gs;
+  }
+  function lapAvg(g) {
+    // 500+D 第一次過線只有半圈，不算進平均；漏按（超過中位數 1.6 倍）、多按（不到 0.6 倍）也不算
+    const ls = g.set && g.set.text === '500+D' ? g.laps.slice(1) : g.laps;
+    if (!ls.length) return null;
+    const sorted = ls.map(l => l.split).sort((a, b) => a - b);
+    const med = sorted[Math.floor(sorted.length / 2)];
+    const ok = ls.filter(l => l.split <= med * 1.6 && l.split >= med * 0.6);
+    return ok.length ? ok.reduce((a, l) => a + l.split, 0) / ok.length : null;
+  }
+
   function vib(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
 
   let toastTimer;
@@ -325,6 +403,16 @@
     if (s && ev.type !== 'set') ev.set = s.text;
     state.events.push(ev);
     save(); render();
+  }
+
+  // 大字依長度縮小，1:02:03 也放得進窄的那半邊
+  function setBig(el, text) {
+    if (el.textContent !== text) el.textContent = text;
+    if (el.dataset.len !== String(text.length)) {
+      el.dataset.len = text.length;
+      const w = el.parentElement.clientWidth - 16;
+      el.style.fontSize = Math.max(24, Math.min(46, Math.floor(w / (text.length * 0.62)))) + 'px';
+    }
   }
 
   // ── render ──
@@ -344,24 +432,34 @@
     $('startBtn').classList.toggle('running', running);
     $('startLabel').textContent = running ? '結束' : '開始';
     $('startInfo').textContent = running ? '總時' : '按下即起算';
+
+    const gs = groups();
+    const rg = running ? gs[gs.length - 1] : null;               // 進行中的這組
     const lapOn = running && !isUntimed(s);
     $('lapBtn').classList.toggle('off', !lapOn);
     if (lapOn) {
-      let lastSplit = '—';
-      if (laps.length >= 2) lastSplit = sec(laps[laps.length - 1].t - laps[laps.length - 2].t) + 's';
-      else if (laps.length === 1) lastSplit = sec(laps[0].t - st.t) + 's';
       const need = DIST[s.text];
-      $('lapInfo').textContent = `第 ${laps.length}${need ? '／' + need : ''} 圈　上圈 ${lastSplit}`;
+      $('lapLabel').innerHTML = `過線<small>第 ${laps.length}${need ? '／' + need : ''} 圈</small>`;
+      const last = rg && rg.laps.length ? fmt(rg.laps[rg.laps.length - 1].split) : '—';
+      const avg = rg ? lapAvg(rg) : null;
+      $('lapStat').innerHTML = `上圈 <b>${last}</b><br>平均 <b>${avg == null ? '—' : avgText(avg)}</b>`;
     } else {
-      $('lapInfo').textContent = running ? '不計時' : '';
+      $('lapLabel').textContent = '過線';
+      $('lapStat').textContent = running ? '不計時' : '';
     }
+
+    // 帶／跟 目前是哪一個
+    document.querySelectorAll('.ev[data-ev="帶"], .ev[data-ev="跟"]').forEach(b =>
+      b.classList.toggle('on', Boolean(rg && rg.mode === b.dataset.ev)));
+
+    renderLaps(gs, rg);
 
     // log, newest first
     const log = $('log');
     const rows = state.events.slice(-80).reverse().map((e, idx) => {
       const i = state.events.length - 1 - idx;
       let w = '';
-      if (e.type === 'set') w = `選組 ${e.text}${isUntimed(e) ? '（不計時）' : ''}`;
+      if (e.type === 'set') w = `選組 ${esc(e.text)}${isUntimed(e) ? '（不計時）' : ''}`;
       else if (e.type === 'start') w = `▶ 開始`;
       else if (e.type === 'set_end') w = `■ 結束`;
       else if (e.type === 'lap') {
@@ -372,26 +470,55 @@
           if (p.type === 'lap' || p.type === 'start') { prev = p; break; }
           if (p.type === 'set') break;
         }
-        w = `圈 ${e.lap}` + (prev ? `　<b>${sec(e.t - prev.t)}</b>` : '');
+        w = `圈 ${e.lap}` + (prev ? `　<b>${fmt(e.t - prev.t)}</b>` : '');
       }
-      else if (e.type === 'note') w = `📝 ${e.text}`;
-      else if (e.type === '異常') w = `<b>⚠ 異常</b>${e.text ? '：' + e.text : ''}`;
-      else if (e.type === 'finish') w = `收操 累${e.tired} 痛:${e.pain || '無'} 喘:${e.wheeze || '無'}`;
-      else w = `<b>${e.type}</b>`;
+      else if (e.type === 'note') w = `📝 ${esc(e.text)}`;
+      else if (e.type === '異常') w = `<b>⚠ 異常</b>${e.text ? '：' + esc(e.text) : ''}`;
+      else if (e.type === 'finish') w = `收操 累${e.tired} 痛:${esc(e.pain || '無')} 喘:${esc(e.wheeze || '無')}`;
+      else w = `<b>${esc(e.type)}</b>`;
       return `<div class="row ${e.type === 'set' ? 'set' : ''}">
         <span class="t">${hms(e.t)}</span>
         <span class="w">${w}</span><button class="del" data-i="${i}">✕</button></div>`;
     });
     log.innerHTML = rows.join('') || '<div class="row" style="color:var(--text-dim)">還沒有紀錄</div>';
   }
+  const avgText = ms => ms < 60000 ? (ms / 1000).toFixed(2) : fmt(ms);
+
+  // 圈速列：進行中那組；沒有在跑就顯示最近一組有過線的
+  let lapsShown = '';
+  function renderLaps(gs, rg) {
+    let g = rg && rg.laps.length ? rg : null, title;
+    if (rg && !isUntimed(rg.set)) title = `${rg.set ? rg.set.text : ''} 圈速`;
+    if (!g) {
+      for (let i = gs.length - 1; i >= 0; i--) if (gs[i].laps.length) { g = gs[i]; break; }
+      if (g && g !== rg) title = `上一組 ${g.set ? g.set.text : ''}`;
+    }
+    $('lapsTitle').textContent = title || '圈速';
+    if (!g) {
+      $('lapsAvg').textContent = '';
+      $('lapsGrid').innerHTML = '<div class="laps-empty">壓過線後，每圈秒數會列在這裡（新的在上，往下捲到第 1 圈）</div>';
+      lapsShown = ''; return;
+    }
+    const avg = lapAvg(g);
+    $('lapsAvg').innerHTML = avg == null ? '' : `平均 <b>${avgText(avg)}</b>（${g.laps.length} 圈）`;
+    const key = `${g.start.t}:${g.laps.length}:${g.laps[g.laps.length - 1].t}`;
+    if (key === lapsShown) return;
+    const cells = g.laps.slice().reverse().map(l => {
+      const slow = avg != null && l.split > avg * 1.08;
+      return `<div class="lc${l.mode === '帶' ? ' lead' : ''}${slow ? ' slow' : ''}"><i>${l.n}${l.mode === '帶' ? '帶' : ''}</i>${fmt(l.split)}</div>`;
+    });
+    $('lapsGrid').innerHTML = cells.join('');
+    $('lapsGrid').scrollTop = 0;
+    lapsShown = key;
+  }
 
   // live clocks
   function tick() {
     $('clock').textContent = hms(Date.now());
     const laps = currentLaps(); const st = currentStart(); const s = currentSet();
-    $('totalClock').textContent = st ? sec(Date.now() - st.t) : '0.0';
+    setBig($('totalClock'), st ? fmt(Date.now() - st.t) : '0.0');
     const from = laps.length ? laps[laps.length - 1].t : (st && !isUntimed(s) ? st.t : null);
-    $('lapClock').textContent = from ? sec(Date.now() - from) : '0.0';
+    setBig($('lapClock'), from ? fmt(Date.now() - from) : '0.0');
   }
   setInterval(tick, 100);
 
@@ -400,7 +527,7 @@
   let lastPressAt = 0;
   const debounced = () => { const now = Date.now(); if (now - lastPressAt < 400) return 0; lastPressAt = now; return now; };
 
-  // 左半：開始／結束
+  // 左邊：開始／結束
   $('startBtn').addEventListener('pointerdown', e => {
     e.preventDefault();
     const now = debounced(); if (!now) return;
@@ -410,15 +537,16 @@
       push(p.timed ? { t: now, type: 'set', text: p.text } : { t: now, type: 'set', text: p.text, timed: false });
       push({ t: now, type: 'start' });
       state.pending = null; save(); render();
+      const u = usage[p.text] || { n: 0, timed: p.timed }; u.n++; u.timed = p.timed; usage[p.text] = u; saveUsage();
       vib(60); toast(`${p.text} ▶ 開始`);
     } else {
       push({ t: now, type: 'set_end' });
-      vib([30, 60, 30]); toast(`${s.text} 結束 ${sec(now - st.t)}s`);
+      vib([30, 60, 30]); toast(`${s.text} 結束 ${fmt(now - st.t)}`);
     }
     flash($('startBtn'));
   });
 
-  // 右半：過線
+  // 右邊：過線
   $('lapBtn').addEventListener('pointerdown', e => {
     e.preventDefault();
     const now = debounced(); if (!now) return;
@@ -430,7 +558,7 @@
     vib(30);
     if (DIST[s.text] && n >= DIST[s.text]) {
       push({ t: now, type: 'set_end' });
-      toast(`${s.text} 完成 ${sec(now - st.t)}s`); vib([30, 60, 30]);
+      toast(`${s.text} 完成 ${fmt(now - st.t)}`); vib([30, 60, 30]);
     }
     flash($('lapBtn'));
   });
@@ -461,12 +589,22 @@
   // 用 pointerdown 開的表單，同一下點擊的 click 會落在背景上，開啟後 500ms 內不當作點背景關閉
   document.querySelectorAll('.sheet-bg').forEach(s => s.addEventListener('click', e => { if (e.target === s && Date.now() - openedAt > 500) close(); }));
 
-  // 新組
-  const chip = (n, untimed) => `<button class="btn chip${untimed ? ' untimed' : ''}" data-n="${n}" data-untimed="${untimed ? 1 : ''}">${n}</button>`;
-  $('setChips').innerHTML = '<h3>計時：壓每次過線</h3>' + TIMED_SETS.map(n => chip(n, false)).join('') +
-    '<h3>不計時：只記開始與結束</h3>' + UNTIMED_SETS.map(n => chip(n, true)).join('');
+  // 新組：照用過的次數排，前 6 個放大
+  function setList() {
+    const m = new Map();
+    const add = (n, timed, order) => { if (!m.has(n)) m.set(n, { timed, order, n: 0 }); };
+    TIMED_SETS.forEach((n, i) => add(n, true, i));
+    UNTIMED_SETS.forEach((n, i) => add(n, false, 100 + i));
+    Object.entries(usage).forEach(([n, u]) => { if (u.n >= 2) add(n, u.timed !== false, 200); });
+    for (const [n, v] of m) v.n = (SEED[n] || 0) + ((usage[n] && usage[n].n) || 0);
+    return [...m.entries()].sort((a, b) => b[1].n - a[1].n || a[1].order - b[1].order);
+  }
+  const chip = (n, timed, tag) => `<button class="btn chip${timed ? '' : ' untimed'}" data-n="${esc(n)}" data-untimed="${timed ? '' : 1}">${esc(n)}${tag ? `<small>${timed ? '壓過線' : '不計時'}</small>` : ''}</button>`;
   function openSet() {
     if (currentSet() && currentStart()) { toast('先按「結束」'); return; }
+    const list = setList();
+    $('setTop').innerHTML = '<h3>常用</h3>' + list.slice(0, TOP_N).map(([n, v]) => chip(n, v.timed, true)).join('');
+    $('setMore').innerHTML = '<h3>其他（亮的壓過線、暗的不計時）</h3>' + list.slice(TOP_N).map(([n, v]) => chip(n, v.timed, false)).join('');
     $('setCustom').value = ''; $('setCustomUntimed').checked = false; open('setSheet');
   }
   function chooseSet(name, untimed) {
@@ -475,7 +613,7 @@
     close(); vib(30);
   }
   $('setBtn').addEventListener('click', openSet);
-  $('setChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) chooseSet(b.dataset.n, Boolean(b.dataset.untimed)); });
+  ['setTop', 'setMore'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) chooseSet(b.dataset.n, Boolean(b.dataset.untimed)); }));
   $('setCustomOk').addEventListener('click', () => chooseSet($('setCustom').value.trim(), $('setCustomUntimed').checked));
 
   // 異常：先記時間，再補種類
@@ -510,7 +648,56 @@
     close(); toast('收操已記');
   });
 
-  // 匯出
+  // ── 匯出 ──
+  // 精簡格式 version 2（給 LINE 貼文字用）：時間存「和上一筆差幾毫秒」；
+  //   過線＝一個數字（圈數、組別照順序推得回來）；其他＝[差, type, ...]；推不回來的事件原樣保留成物件 {dt, ...}
+  //   還原程式：apps/rink-log/decode.py
+  /* encode-v2:start */
+  function encodeV2(events) {
+    const out = []; const t0 = events.length ? events[0].t : 0;
+    let prev = t0, cur, lapN = 0;
+    const only = (keys, allowed) => keys.every(k => allowed.includes(k));
+    for (const e of events) {
+      const dt = e.t - prev; prev = e.t;
+      const inf = e.type === 'set' ? undefined : cur;          // 照順序推得到的組別
+      const keys = Object.keys(e).filter(k => k !== 't' && k !== 'type' && k !== 'set' && k !== 'iso');
+      let item = null;
+      if (e.set === inf) {
+        if (e.type === 'lap') { if (e.lap === lapN + 1 && only(keys, ['lap'])) item = dt; }
+        else if (e.type === 'set') {
+          if (typeof e.text === 'string' && only(keys, ['text', 'timed']) && (e.timed === undefined || e.timed === false))
+            item = e.timed === false ? [dt, 'set', e.text, 0] : [dt, 'set', e.text];
+        }
+        else if (e.type === 'finish') {
+          if (keys.length === 3 && only(keys, ['tired', 'pain', 'wheeze'])) item = [dt, 'finish', e.tired, e.pain, e.wheeze];
+        }
+        else if (keys.length === 0) item = [dt, e.type];
+        else if (keys.length === 1 && keys[0] === 'text' && typeof e.text === 'string') item = [dt, e.type, e.text];
+      }
+      if (item === null) { item = { dt }; for (const k of Object.keys(e)) if (k !== 't' && k !== 'iso') item[k] = e[k]; }
+      out.push(item);
+      if (e.type === 'set') { cur = e.text; lapN = 0; }
+      else if (e.type === 'start') lapN = 0;
+      else if (e.type === 'set_end') cur = undefined;
+      else if (e.type === 'lap') lapN = e.lap;
+    }
+    return { t0, e: out };
+  }
+  /* encode-v2:end */
+  if (typeof window !== 'undefined') window.rinkEncodeV2 = encodeV2;
+
+  function compactText() {
+    const { t0, e } = encodeV2(state.events);
+    return JSON.stringify({ app: 'rink-log', version: 2, exported: new Date().toISOString(), athlete: state.athlete,
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone, t0, e });
+  }
+  // 超過 SPLIT_AT 字就切段；每段第一行是 #rink-log 選手 k/n，貼的順序不重要
+  function parts(text) {
+    if (text.length <= SPLIT_AT) return [text];
+    const n = Math.ceil(text.length / SPLIT_AT), out = [];
+    for (let i = 0; i < n; i++) out.push(`#rink-log ${state.athlete || 'x'} ${i + 1}/${n}\n` + text.slice(i * SPLIT_AT, (i + 1) * SPLIT_AT));
+    return out;
+  }
   function payload() {
     return {
       app: 'rink-log', version: 1,
@@ -535,12 +722,37 @@
     a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
-  $('athlete').addEventListener('input', e => { state.athlete = e.target.value.trim(); save(); $('outText').value = JSON.stringify(payload()); });
-  $('export').addEventListener('click', () => { $('athlete').value = state.athlete || ''; $('outText').value = JSON.stringify(payload()); open('exportSheet'); });
-  $('copyBtn').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText($('outText').value); toast('已複製'); }
-    catch (e) { $('outText').select(); document.execCommand('copy'); toast('已複製'); }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (err) {}
+      ta.remove(); return ok;
+    }
+  }
+  let exportParts = [];
+  function refreshExport() {
+    const text = compactText();
+    exportParts = parts(text);
+    $('outText').value = text;
+    const n = exportParts.length;
+    $('sizeHint').textContent = n === 1
+      ? `精簡格式 ${text.length.toLocaleString()} 字，一則 LINE 貼得下`
+      : `精簡格式 ${text.length.toLocaleString()} 字，分成 ${n} 段，每段各貼一則 LINE`;
+    $('copyBtns').innerHTML = exportParts.map((p, i) =>
+      `<button class="btn btn-primary" data-part="${i}">${n === 1 ? '複製文字（貼 LINE）' : `複製第 ${i + 1}／${n} 段`}</button>`).join('');
+  }
+  $('copyBtns').addEventListener('click', async e => {
+    const b = e.target.closest('[data-part]'); if (!b) return;
+    const i = +b.dataset.part;
+    if (await copyText(exportParts[i])) {
+      b.classList.add('done'); b.textContent = exportParts.length === 1 ? '已複製 ✓' : `已複製第 ${i + 1}／${exportParts.length} 段 ✓`;
+      toast('已複製');
+    } else toast('複製失敗，請長按下面的文字框');
   });
+  $('athlete').addEventListener('input', e => { state.athlete = e.target.value.trim(); save(); refreshExport(); });
+  $('export').addEventListener('click', () => { $('athlete').value = state.athlete || ''; refreshExport(); open('exportSheet'); });
   $('csvBtn').addEventListener('click', () => download(fname('csv'), '﻿' + csv(), 'text/csv'));
   $('shareBtn').addEventListener('click', async () => {
     const text = JSON.stringify(payload(), null, 1);
