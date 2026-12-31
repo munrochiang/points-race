@@ -1064,7 +1064,7 @@ const Effort = (() => {
       navigator.geolocation.getCurrentPosition(
         p => res({ lat: p.coords.latitude, lon: p.coords.longitude, at: Date.now() }),
         e => rej(new Error(e.code === 1 ? '定位被拒絕（到手機設定允許定位）' : '定位失敗')),
-        { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 });
     });
   }
   function km(a, b) {
@@ -1134,7 +1134,7 @@ const Effort = (() => {
     let cand, all = null;
     if (cwa.station) cand = [{ id: normId(cwa.station), km: null }];
     else {
-      if (!fix || Date.now() - fix.at > 30 * 60000) fix = await getFix();
+      if (!fix || Date.now() - fix.at > 10 * 60000) fix = await getFix();   // 換場地時才會換到當地的測站
       let list = stationCache(undefined, src);
       if (!list) {
         if (src === 'cwa') { all = await cwaGet(''); list = all.filter(s => s.a != null); }
@@ -1161,6 +1161,7 @@ const Effort = (() => {
     // 已有風速：10 分鐘抓一次（測站每小時更新）；還沒有：2 分鐘後再試
     if (!force && Date.now() - lastFetch < (lastWind() ? 10 : 2) * 60000) return;
     fetching = true; lastFetch = Date.now();
+    if (force) fix = null;            // 手動抓一次＝重新定位
     try {
       const src = windSrc();
       let got; windNote = '';
