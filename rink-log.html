@@ -1034,7 +1034,8 @@ const Effort = (() => {
     saveCwaFromForm();
     $('windTest').textContent = '抓取中…';
     await refreshWind(true);
-    $('windTest').textContent = windState.text;
+    const lw = lastWind();
+    $('windTest').textContent = windState.text + (windState.ok && lw ? `（來源：${SRC_NAME[lw.src] || lw.src}）` : '') + (windNote ? `；${windNote}` : '');
   });
 
   // ── 風速：手機定位 → 最近、有風速的氣象署自動站 → 逐時觀測（每小時更新，有新的一筆才記）──
@@ -1049,8 +1050,8 @@ const Effort = (() => {
     windState = { text, ok };
     $('windInfo').textContent = text; $('windInfo').classList.toggle('bad', !ok);
   }
-  function stationCache(list) {
-    const k = STATIONS_KEY + ':' + windSrc();
+  function stationCache(list, src = windSrc()) {
+    const k = STATIONS_KEY + ':' + src;
     if (list === undefined) {
       const c = load(k);
       return c && c.list && c.list.length && Date.now() - c.at < 30 * 86400000 ? c.list : null;
@@ -1128,39 +1129,50 @@ const Effort = (() => {
     const age = (Date.now() - new Date(w.ob)) / 60000;
     setWind(`風 ${num1(w.a)}／${w.g == null ? '—' : num1(w.g)} ${w.nm || w.st} ${obHm(w.ob)}`, !(age > 150));
   }
+  // 從一個來源找最近、3 小時內有風速的測站
+  async function windFrom(src) {
+    let cand, all = null;
+    if (cwa.station) cand = [{ id: normId(cwa.station), km: null }];
+    else {
+      if (!fix || Date.now() - fix.at > 30 * 60000) fix = await getFix();
+      let list = stationCache(undefined, src);
+      if (!list) {
+        if (src === 'cwa') { all = await cwaGet(''); list = all.filter(s => s.a != null); }
+        else list = await staStations();
+        list = list.filter(s => s.id && Number.isFinite(s.lat) && Number.isFinite(s.lon)).map(({ id, nm, lat, lon }) => ({ id, nm, lat, lon }));
+        if (!list.length) throw new Error('沒有拿到測站清單');
+        stationCache(list, src);
+      }
+      cand = list.map(s => ({ ...s, km: km(fix, s) })).sort((x, y) => x.km - y.km).slice(0, 5);
+    }
+    const obs = src === 'sta' ? await staLatest(cand.map(c => c.id)) : (all || []);
+    const fresh = s => s && s.a != null && s.ob && Date.now() - new Date(s.ob) < 3 * 3600000;   // 3 小時內的觀測才用
+    for (const c of cand) {
+      let s = obs.find(x => x.id === c.id);
+      if (!s && src === 'cwa' && !all) s = (await cwaGet(c.id))[0];
+      if (fresh(s)) return { ...s, km: c.km, src };
+    }
+    throw new Error(cwa.station ? `測站 ${normId(cwa.station)} 沒有最新風速` : '附近測站沒有最新風速');
+  }
+  const SRC_NAME = { cwa: '氣象署', sta: '民生物聯網' };
+  let windNote = '';
   async function refreshWind(force) {
     if (fetching) return;
     // 已有風速：10 分鐘抓一次（測站每小時更新）；還沒有：2 分鐘後再試
     if (!force && Date.now() - lastFetch < (lastWind() ? 10 : 2) * 60000) return;
     fetching = true; lastFetch = Date.now();
-    const src = windSrc();
     try {
-      let cand, all = null;
-      if (cwa.station) cand = [{ id: normId(cwa.station), km: null }];
-      else {
-        if (!fix || Date.now() - fix.at > 30 * 60000) fix = await getFix();
-        let list = stationCache();
-        if (!list) {
-          if (src === 'cwa') { all = await cwaGet(''); list = all.filter(s => s.a != null); }
-          else list = await staStations();
-          list = list.filter(s => s.id && Number.isFinite(s.lat) && Number.isFinite(s.lon)).map(({ id, nm, lat, lon }) => ({ id, nm, lat, lon }));
-          if (!list.length) throw new Error('沒有拿到測站清單');
-          stationCache(list);
-        }
-        cand = list.map(s => ({ ...s, km: km(fix, s) })).sort((x, y) => x.km - y.km).slice(0, 5);
+      const src = windSrc();
+      let got; windNote = '';
+      try { got = await windFrom(src); }
+      catch (e) {
+        if (src !== 'cwa') throw e;
+        windNote = `氣象署：${e.message}，改用民生物聯網`;   // 有授權碼但氣象署抓不到 → 備援
+        got = await windFrom('sta');
       }
-      const obs = src === 'sta' ? await staLatest(cand.map(c => c.id)) : (all || []);
-      const fresh = s => s && s.a != null && s.ob && Date.now() - new Date(s.ob) < 3 * 3600000;   // 3 小時內的觀測才用
-      let got = null;
-      for (const c of cand) {
-        let s = obs.find(x => x.id === c.id);
-        if (!s && src === 'cwa' && !all) s = (await cwaGet(c.id))[0];
-        if (fresh(s)) { got = { ...s, km: c.km }; break; }
-      }
-      if (!got) throw new Error(cwa.station ? `測站 ${normId(cwa.station)} 沒有最新風速` : '附近測站沒有最新風速');
       const last = lastWind();
       if (!last || last.st !== got.id || last.ob !== got.ob) {
-        const ev = { type: 'wind', src, st: got.id, nm: got.nm, ob: got.ob, a: got.a, g: got.g, d: got.d };
+        const ev = { type: 'wind', src: got.src, st: got.id, nm: got.nm, ob: got.ob, a: got.a, g: got.g, d: got.d };
         if (got.km != null) ev.km = Math.round(got.km * 10) / 10;
         push(ev);
       }
