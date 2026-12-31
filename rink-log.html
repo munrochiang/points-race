@@ -52,6 +52,26 @@
   }
   .header h1 { font-size: 16px; font-weight: 700; white-space: nowrap; }
   .clock { font-variant-numeric: tabular-nums; color: var(--text-dim); font-size: 13px; }
+  /* 選手：換人記錄時一眼看到要不要改 */
+  .ath { flex: 1; min-width: 0; background: #2e3f52; padding: 7px 12px; font-size: 15px; text-align: left;
+         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ath b { font-size: 18px; margin-right: 6px; }
+  .ath.warn { background: #5a4a2a; }
+  .hr { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .wind { font-size: 11px; color: var(--text-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wind.bad { color: var(--warn); }
+
+  /* 長距離分數 */
+  .effort { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: var(--radius); padding: 6px 12px; }
+  .effort[hidden] { display: none; }
+  .ef-l { white-space: nowrap; }
+  .ef-score { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .ef-unit { font-size: 13px; color: var(--text-dim); margin-left: 2px; }
+  .ef-r { min-width: 0; }
+  .ef-need { display: flex; flex-wrap: wrap; column-gap: 14px; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .ef-need b { color: var(--lead); font-size: 18px; }
+  .ef-need .done { color: #7fbf9f; font-weight: 700; }
+  .ef-meta { font-size: 12px; color: var(--text-dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
   /* ── Main ── */
   .main { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
@@ -145,10 +165,14 @@
   .field { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 15px; }
   .field label { width: 44px; }
   .field input[type=range] { flex: 1; }
-  .field input[type=text], .field textarea {
-    flex: 1; padding: 8px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.2);
-    background: transparent; color: var(--text); font-size: 15px; font-family: inherit;
+  .field input[type=text], .field input[type=number], .field textarea {
+    flex: 1; min-width: 0; padding: 8px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.2);
+    background: transparent; color: var(--text); font-size: 16px; font-family: inherit;
   }
+  .field .unit { width: 24px; color: var(--text-dim); }
+  .field .grow { flex: 1; }
+  .sheet h3.sub { font-size: 14px; margin: 16px 0 4px; color: var(--text-dim); font-weight: 600; }
+  #athSheet .field label { width: 52px; }
   .field .val { width: 28px; text-align: right; font-weight: 700; }
   .stack { display: flex; flex-direction: column; gap: 8px; }
   .stack .btn { padding: 14px; font-size: 16px; }
@@ -167,8 +191,11 @@
 <body>
 
 <div class="header">
-  <h1>場邊壓秒</h1>
-  <span class="clock" id="clock">--:--:--</span>
+  <button class="btn ath" id="athBtn">選手</button>
+  <div class="hr">
+    <span class="clock" id="clock">--:--:--</span>
+    <span class="wind" id="windInfo">風：—</span>
+  </div>
 </div>
 
 <div class="main">
@@ -187,6 +214,11 @@
     </button>
   </div>
 
+  <div class="effort" id="effort" hidden>
+    <div class="ef-l"><span class="ef-score" id="efScore">—</span><span class="ef-unit">分</span></div>
+    <div class="ef-r"><div class="ef-need" id="efNeed"></div><div class="ef-meta" id="efMeta"></div></div>
+  </div>
+
   <div class="laps">
     <div class="laps-head"><span id="lapsTitle">圈速</span><span id="lapsAvg"></span></div>
     <div class="laps-grid" id="lapsGrid"></div>
@@ -198,7 +230,7 @@
   </div>
   <div class="row4">
     <button class="btn ev sm" id="note">＋備註</button>
-    <button class="btn ev sm warn" data-ev="掉隊">掉隊</button>
+    <button class="btn ev sm warn" id="drop">掉隊</button>
     <button class="btn ev sm good" data-ev="開放超越">開放超越</button>
     <button class="btn ev sm bad" id="abn">異常</button>
   </div>
@@ -241,6 +273,50 @@
   </div>
 </div>
 
+<!-- 掉隊 -->
+<div class="sheet-bg" id="dropSheet">
+  <div class="sheet">
+    <h2>掉隊：為什麼（時間已記在按下的瞬間）</h2>
+    <div class="chips" id="dropChips">
+      <button class="btn chip" data-n="沒力了">沒力了</button>
+      <button class="btn chip" data-n="前面的人掉">前面的人掉</button>
+      <button class="btn chip" data-n="被擋住">被擋住</button>
+      <button class="btn chip" data-n="教練叫下">教練叫下</button>
+      <button class="btn chip" data-n="摔">摔</button>
+      <button class="btn chip" data-n="不舒服">不舒服</button>
+    </div>
+    <div class="field"><label>其他</label><input type="text" id="dropCustom" placeholder="自己打"><button class="btn btn-small" id="dropCustomOk">記下</button></div>
+    <div class="hint">分數模型用「沒力了」那種掉隊來校正，其他原因不算。之後接上別組，按「跟」或「帶」就繼續算分。</div>
+    <button class="btn btn-outline" style="width:100%; margin-top:8px" data-close>先關掉</button>
+  </div>
+</div>
+
+<!-- 選手設定 -->
+<div class="sheet-bg" id="athSheet">
+  <div class="sheet">
+    <h2>選手設定（換人記錄一定要改）</h2>
+    <div class="chips" id="athChips"></div>
+    <div class="field"><label>姓名</label><input type="text" id="pfName" placeholder="毛／爪"></div>
+    <div class="field"><label>身高</label><input type="number" inputmode="decimal" step="0.1" id="pfCm" placeholder="公分"><span class="unit">cm</span></div>
+    <div class="field"><label>體重</label><input type="number" inputmode="decimal" step="0.1" id="pfKg" placeholder="公斤"><span class="unit">kg</span></div>
+    <div id="pfStd" hidden>
+      <div class="hint">這個名字沒有分數基準，要填才算得出分數：跟圈幾秒、跟幾圈算 100 分</div>
+      <div class="field"><label>基準</label><input type="number" inputmode="decimal" step="0.1" id="pfRef" placeholder="圈速（秒）"><input type="number" inputmode="numeric" id="pfStdN" placeholder="圈數"></div>
+    </div>
+    <div class="hint" id="pfHint"></div>
+    <h3 class="sub">風速（氣象署測站）</h3>
+    <div class="field"><label>授權碼</label><input type="text" id="cwaKey" placeholder="CWA-…" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+    <div class="field"><label>測站</label><input type="text" id="cwaStation" placeholder="空白＝自動找最近的測站" autocapitalize="characters" spellcheck="false"></div>
+    <div class="hint">授權碼只存在這支手機：到「氣象資料開放平臺」登入會員，就能取得授權碼。測站留空會用手機定位找最近、有風速的測站；要固定同一站就填代號（例：C0AH7）。</div>
+    <div class="stack" style="margin-top:8px">
+      <button class="btn btn-small" id="windNow">現在抓一次風速</button>
+      <div class="hint" id="windTest" style="margin-top:0"></div>
+      <button class="btn btn-primary" id="pfOk">完成</button>
+      <button class="btn btn-outline" data-close>取消</button>
+    </div>
+  </div>
+</div>
+
 <!-- 備註 -->
 <div class="sheet-bg" id="noteSheet">
   <div class="sheet">
@@ -271,7 +347,7 @@
 <div class="sheet-bg" id="exportSheet">
   <div class="sheet">
     <h2>匯出</h2>
-    <div class="field"><label>選手</label><input type="text" id="athlete" placeholder="毛／爪"></div>
+    <div class="field"><label>選手</label><span class="grow" id="expAth"></span><button class="btn btn-small" id="expAthEdit">改</button></div>
     <div class="hint" id="sizeHint"></div>
     <div class="stack" id="copyBtns"></div>
     <div class="stack" style="margin-top:8px">
@@ -289,6 +365,186 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<script>
+// 長距離分數模型：和 analysis/long-distance/effort.py 同一套算法（test_parity.py 比對），參數由 sync_app.py 從 params.json 寫入
+/* effort-params:start */
+const EFFORT_PARAMS = {"version":"2026-12-31","note":"v2 物理模型＋連續帶圈 W′ 層（12/31 起正式）。改參數請跑 calibrate.py，再用 sync_app.py 同步到 rink-log。","lap_m":200.0,"k":8.0,"low":100,"high":130,"rho":1.2,"g":9.81,"gear_kg":2.5,"cda_per_bsa":0.15789473684210525,"mu":0.008,"draft":0.3,"wind_height":0.6,"gust_share":0.3333333333333333,"wp_cap":1.0,"athletes":{"毛":{"ref":22.0,"std":100.0,"cp_pace":22.0,"wp_s":90.0},"爪":{"ref":24.0,"std":45.0,"cp_pace":24.0,"wp_s":90.0}},"aliases":{"哥哥":"毛","弟弟":"爪"}};
+/* effort-params:end */
+/* effort-model:start */
+const Effort = (() => {
+  const SHORT_SETS = ['200', '500+D', '1000'];
+  function athleteKey(P, name) {
+    name = String(name || '').trim();
+    if (P.athletes && P.athletes[name]) return name;
+    return (P.aliases || {})[name] || null;
+  }
+  const bsa = b => Math.sqrt(b.cm * b.kg / 3600);
+  function airTerm(v, w, n = 72) {
+    if (w <= 0) return v ** 3;
+    let s = 0;
+    for (let i = 0; i < n; i++) {
+      const c = Math.cos(2 * Math.PI * (i + 0.5) / n);
+      s += Math.sqrt(v * v + w * w - 2 * v * w * c) * (v - w * c);
+    }
+    return v * s / n;
+  }
+  function power(P, b, t, lead, w = 0) {
+    const v = P.lap_m / t;
+    const pa = 0.5 * P.rho * P.cda_per_bsa * bsa(b) * airTerm(v, w) * (lead ? 1 : 1 - P.draft);
+    const pr = P.mu * (b.kg + P.gear_kg) * P.g * v;
+    return pa + pr;
+  }
+  function eqPace(P, b, p) {
+    let lo = 10, hi = 60;
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (power(P, b, mid, false, 0) > p) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+  const effWind = (P, avg, gust) => avg ? P.wind_height * (avg + (Math.max(gust, avg) - avg) * P.gust_share) : 0;
+  function lapPts(P, a, b, t, lead, w) {
+    const te = eqPace(P, b, power(P, b, t, lead, w));
+    return (a.ref / te) ** P.k * 100 / a.std;
+  }
+  const cp = (P, a, b) => power(P, b, a.cp_pace, false);
+  function wbal(P, a, b, laps, w, allFollow = false, bal = null) {
+    const c = cp(P, a, b), w0 = a.wp_s * c;
+    if (bal === null) bal = w0;
+    const deps = [], bals = [];
+    for (const [t, m] of laps) {
+      const p = power(P, b, t, m === '帶' && !allFollow, w);
+      const before = bal;
+      if (p > c) bal -= (p - c) * t;
+      else bal = w0 - (w0 - bal) * Math.exp(-(c - p) * t / w0);
+      deps.push(1 - (before + bal) / 2 / w0);
+      bals.push(bal);
+    }
+    return [deps, bals];
+  }
+  function modeAvgs(laps) {
+    const out = {};
+    for (const mode of ['跟', '帶']) {
+      const ts = laps.filter(l => l[1] === mode).map(l => l[0]);
+      if (ts.length) out[mode] = ts.reduce((s, t) => s + t, 0) / ts.length;
+    }
+    return out;
+  }
+  function scoreW(P, a, b, laps, avg = 0, gust = 0) {
+    if (!laps.length) return { score: 0, base: 0, extra_max: 0, dep_max: 0, reserve: 1 };
+    const w = effWind(P, avg, gust);
+    const [da, ba] = wbal(P, a, b, laps, w);
+    const [df] = wbal(P, a, b, laps, w, true);
+    const ex = da.map((x, i) => Math.max(0, x - df[i]));
+    let tot = 0, base = 0;
+    for (const [mode, ta] of Object.entries(modeAvgs(laps))) {
+      const p1 = lapPts(P, a, b, ta, mode === '帶', w);
+      let n = 0, s = 0;
+      laps.forEach((l, i) => { if (l[1] === mode) { n++; s += p1 * (1 + Math.min(ex[i], P.wp_cap)); } });
+      base += n * p1; tot += s;
+    }
+    const w0 = a.wp_s * cp(P, a, b);
+    return { score: tot, base, extra_max: Math.max(...ex), dep_max: Math.max(...da), reserve: ba[ba.length - 1] / w0 };
+  }
+  // 照現在的跟圈平均速度繼續跟，還要幾圈到 target；已達成 0，capLaps 圈內到不了 null
+  function toTarget(P, a, b, laps, avg, gust, target, capLaps = 600) {
+    const now = laps.length ? scoreW(P, a, b, laps, avg, gust).score : 0;
+    if (now >= target) return 0;
+    if (!laps.length) return null;
+    const ma = modeAvgs(laps);
+    const tf = ma['跟'] || laps.reduce((s, l) => s + l[0], 0) / laps.length;
+    const w = effWind(P, avg, gust);
+    const ba = wbal(P, a, b, laps, w)[1], bf = wbal(P, a, b, laps, w, true)[1];
+    const p1 = lapPts(P, a, b, tf, false, w);
+    let balA = ba[ba.length - 1], balF = bf[bf.length - 1], sc = now;
+    for (let n = 1; n <= capLaps; n++) {
+      const [da, nb] = wbal(P, a, b, [[tf, '跟']], w, false, balA);
+      const [df, nf] = wbal(P, a, b, [[tf, '跟']], w, true, balF);
+      balA = nb[0]; balF = nf[0];
+      sc += p1 * (1 + Math.min(Math.max(0, da[0] - df[0]), P.wp_cap));
+      if (sc >= target) return n;
+    }
+    return null;
+  }
+  // 每組：name、t0、t1、laps[[秒, 跟/帶]]、drops[[已算圈數, 文字, t]]、notes、closed（還沒結束的組也回傳）
+  function sets(events) {
+    const out = []; let cur = null;
+    for (const e of events) {
+      const ty = e.type;
+      if (ty === 'start') {
+        cur = { name: e.set, t0: e.t, t1: null, prev: e.t, mode: '跟', laps: [], drops: [], notes: [], dropped: false, closed: false };
+        out.push(cur);
+      } else if (!cur) continue;
+      else if (ty === '跟' || ty === '帶') { cur.mode = ty; cur.dropped = false; }
+      else if (ty === '掉隊') {
+        cur.dropped = true; cur.drops.push([cur.laps.length, e.text || '', e.t]);
+        cur.notes.push('掉隊' + (e.text ? `（${e.text}）` : ''));
+      }
+      else if (ty === 'lap') {
+        if (!cur.dropped) cur.laps.push([(e.t - cur.prev) / 1000, cur.mode]);
+        cur.prev = e.t;
+      }
+      else if (ty === 'note') {
+        const txt = e.text || ''; cur.notes.push(txt);
+        if (['跟上', '接回', '接上'].some(k => txt.includes(k))) cur.dropped = false;
+      }
+      else if (ty === 'set_end') { cur.t1 = e.t; cur.closed = true; cur = null; }
+    }
+    for (const s of out) { delete s.prev; delete s.mode; delete s.dropped; }
+    return out;
+  }
+  function median(xs) {
+    const s = xs.slice().sort((a, b) => a - b), n = s.length, h = Math.floor(n / 2);
+    return n % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
+  }
+  function pyRound(x) {                       // Python round()：剛好 .5 時取偶數
+    const f = Math.floor(x), d = x - f;
+    if (d > 0.5) return f + 1;
+    if (d < 0.5) return f;
+    return f % 2 === 0 ? f : f + 1;
+  }
+  // 修正漏按、多按；結尾變慢的圈＝掉隊，不算。回傳 [修正後的圈, 結尾去掉幾圈]
+  function cleanInfo(laps) {
+    if (!laps.length) return [[], 0];
+    const med = median(laps.map(l => l[0]));
+    const ok = t => Math.abs(t - med) <= 0.15 * med;
+    const out = []; let i = 0;
+    while (i < laps.length) {
+      const [t, m] = laps[i];
+      if (ok(t)) { out.push([t, m]); i++; continue; }
+      let j = i, tot = 0, fixed = false;
+      while (j < laps.length && !ok(laps[j][0]) && j - i < 4) {
+        tot += laps[j][0]; j++;
+        const k = pyRound(tot / med);
+        if (k >= 1 && Math.abs(tot - k * med) <= 0.08 * k * med && (k !== j - i || k === 1)) {
+          for (let q = 0; q < k; q++) out.push([tot / k, m]);
+          i = j; fixed = true; break;
+        }
+      }
+      if (!fixed) { if (t >= 0.6 * med) out.push([t, m]); i++; }
+    }
+    let trimmed = 0;
+    while (out.length && out[out.length - 1][0] > 1.25 * med) { out.pop(); trimmed++; }
+    return [out, trimmed];
+  }
+  const isLong = s => !SHORT_SETS.includes(s.name);
+  // 這組用的風：開始前最後一筆＋組內每一筆 wind 事件，平均風、平均陣風
+  function windFor(events, t0, t1) {
+    const ws = events.filter(e => e.type === 'wind' && e.a != null);
+    const before = ws.filter(e => e.t <= t0);
+    const end = t1 == null ? Infinity : t1;
+    const use = (before.length ? [before[before.length - 1]] : []).concat(ws.filter(e => e.t > t0 && e.t <= end));
+    if (!use.length) return null;
+    const avg = use.reduce((s, e) => s + e.a, 0) / use.length;
+    const gust = use.reduce((s, e) => s + (e.g != null ? e.g : e.a), 0) / use.length;
+    return { avg, gust, n: use.length, last: use[use.length - 1] };
+  }
+  return { athleteKey, bsa, airTerm, power, eqPace, effWind, lapPts, cp, wbal, modeAvgs, scoreW, toTarget,
+           sets, median, pyRound, cleanInfo, isLong, windFor };
+})();
+/* effort-model:end */
+</script>
 
 <script>
 (() => {
@@ -315,6 +571,13 @@
   let state = load(KEY) || { athlete: '', pending: null, events: [] };
   state.pending = state.pending || null;
   let usage = load(USAGE_KEY) || {};
+  // 選手：{name, cm, kg, at, ref?, std?}；bodies＝這支手機記過的每個人的身高體重（換人時帶出來）
+  state.profile = state.profile || (state.athlete ? { name: state.athlete } : null);
+  state.bodies = state.bodies || {};
+  // 風速：授權碼、指定測站只存在這支手機，清除紀錄不會清掉
+  const CWA_KEY = 'rink-log:cwa', STATIONS_KEY = 'rink-log:stations';
+  let cwa = load(CWA_KEY) || { key: '', station: '' };
+  const AUTO_TYPES = ['wind', 'profile'];   // app 自己記的事件，「復原」不會動到
 
   function load(k) {
     try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; }
@@ -453,6 +716,8 @@
       b.classList.toggle('on', Boolean(rg && rg.mode === b.dataset.ev)));
 
     renderLaps(gs, rg);
+    renderAth();
+    renderEffort();
 
     // log, newest first
     const log = $('log');
@@ -475,7 +740,9 @@
       else if (e.type === 'note') w = `📝 ${esc(e.text)}`;
       else if (e.type === '異常') w = `<b>⚠ 異常</b>${e.text ? '：' + esc(e.text) : ''}`;
       else if (e.type === 'finish') w = `收操 累${e.tired} 痛:${esc(e.pain || '無')} 喘:${esc(e.wheeze || '無')}`;
-      else w = `<b>${esc(e.type)}</b>`;
+      else if (e.type === 'wind') w = `🌬 風 ${num1(e.a)}／陣風 ${num1(e.g)} m/s　${esc(e.nm || e.st)} ${obHm(e.ob)}`;
+      else if (e.type === 'profile') w = `👤 ${esc(e.name)} ${e.cm} cm ${e.kg} kg`;
+      else w = `<b>${esc(e.type)}</b>${e.text ? '：' + esc(e.text) : ''}`;
       return `<div class="row ${e.type === 'set' ? 'set' : ''}">
         <span class="t">${hms(e.t)}</span>
         <span class="w">${w}</span><button class="del" data-i="${i}">✕</button></div>`;
@@ -483,6 +750,59 @@
     log.innerHTML = rows.join('') || '<div class="row" style="color:var(--text-dim)">還沒有紀錄</div>';
   }
   const avgText = ms => ms < 60000 ? (ms / 1000).toFixed(2) : fmt(ms);
+  const num1 = v => v == null ? '—' : (+v).toFixed(1);
+  const obHm = ob => { const d = new Date(ob); return isNaN(d) ? '' : `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+  // ── 選手（首頁最上面）──
+  const profileOk = p => Boolean(p && p.name && p.cm > 0 && p.kg > 0);
+  function renderAth() {
+    const p = state.profile, b = $('athBtn');
+    b.classList.toggle('warn', !profileOk(p));
+    b.innerHTML = profileOk(p) ? `<b>${esc(p.name)}</b>${p.cm} cm・${p.kg} kg` : '⚠ 設定選手（姓名、身高、體重）';
+  }
+
+  // ── 長距離分數：最近一個長距離組（進行中或剛結束）──
+  function effortAthlete() {
+    const P = EFFORT_PARAMS, p = state.profile || {};
+    const who = Effort.athleteKey(P, p.name), base = who ? P.athletes[who] : {};
+    const ref = p.ref || base.ref, std = p.std || base.std;
+    if (!ref || !std) return null;
+    return { ...base, ref, std, cp_pace: base.cp_pace || ref, wp_s: base.wp_s || 90 };
+  }
+  function renderEffort() {
+    const el = $('effort');
+    try {
+      const P = EFFORT_PARAMS;
+      const ss = P.athletes ? Effort.sets(state.events).filter(s => Effort.isLong(s) && s.laps.length) : [];
+      const s = ss[ss.length - 1];
+      if (!s) { el.hidden = true; return; }
+      el.hidden = false;
+      const p = state.profile || {}, a = effortAthlete();
+      if (!profileOk(p) || !a) {
+        $('efScore').textContent = '—';
+        $('efNeed').innerHTML = '<span>點最上面設定選手</span>';
+        $('efMeta').textContent = !profileOk(p) ? '要有姓名、身高、體重才算得出分數' : '這個名字沒有分數基準';
+        return;
+      }
+      const body = { cm: +p.cm, kg: +p.kg };
+      const [laps] = Effort.cleanInfo(s.laps);
+      const med = laps.length ? Effort.median(laps.map(l => l[0])) : 0;
+      if (med < 12 || med > 60) { el.hidden = true; return; }      // 不像在溜長距離（多按、測試）
+      const w = Effort.windFor(state.events, s.t0, s.t1);
+      const avg = w ? w.avg : 0, gust = w ? w.gust : 0;
+      const r = Effort.scoreW(P, a, body, laps, avg, gust);
+      const need = (target) => {
+        const n = Effort.toTarget(P, a, body, laps, avg, gust, target);
+        return n === 0 ? `<span class="done">${target} ✓</span>` : `<span>${target} 還要 <b>${n == null ? '—' : n}</b> 圈</span>`;
+      };
+      $('efScore').textContent = laps.length ? r.score.toFixed(0) : '0';
+      $('efNeed').innerHTML = need(P.low) + need(P.high);
+      const ma = Effort.modeAvgs(laps), tf = ma['跟'] || (laps.length ? laps.reduce((x, l) => x + l[0], 0) / laps.length : 0);
+      const nl = laps.filter(l => l[1] === '帶').length;
+      $('efMeta').textContent = `${s.closed ? '上一組' : '這組'} ${laps.length} 圈${nl ? `（帶 ${nl}）` : ''}・照跟 ${tf.toFixed(1)} 秒算・存量 ${Math.max(0, Math.round(r.reserve * 100))}%・`
+        + (w ? `風 ${avg.toFixed(1)}／${gust.toFixed(1)}` : '沒有風速');
+    } catch (err) { el.hidden = true; }
+  }
 
   // 圈速列：進行中那組；沒有在跑就顯示最近一組有過線的
   let lapsShown = '';
@@ -539,6 +859,7 @@
       state.pending = null; save(); render();
       const u = usage[p.text] || { n: 0, timed: p.timed }; u.n++; u.timed = p.timed; usage[p.text] = u; saveUsage();
       vib(60); toast(`${p.text} ▶ 開始`);
+      refreshWind(false);
     } else {
       push({ t: now, type: 'set_end' });
       vib([30, 60, 30]); toast(`${s.text} 結束 ${fmt(now - st.t)}`);
@@ -571,9 +892,12 @@
     toast(b.dataset.ev);
   }));
 
+  // 復原：最後一筆「人按的」事件（中間自動記的風速、選手設定不動）
   $('undo').addEventListener('click', () => {
-    if (!state.events.length) return;
-    const e = state.events.pop(); save(); render(); toast(`已復原：${e.type === 'lap' ? '圈 ' + e.lap : (e.text || e.type)}`);
+    let i = state.events.length - 1;
+    while (i >= 0 && AUTO_TYPES.includes(state.events[i].type)) i--;
+    if (i < 0) return;
+    const [e] = state.events.splice(i, 1); save(); render(); toast(`已復原：${e.type === 'lap' ? '圈 ' + e.lap : (e.text || e.type)}`);
   });
 
   $('log').addEventListener('click', e => {
@@ -622,14 +946,193 @@
     push({ type: '異常' }); vib([30, 60, 30]);
     $('abnCustom').value = ''; open('abnSheet');
   });
-  function tagAbn(text) {
+  // 補種類：找最後一筆人按的事件（中間可能夾了自動記的風速）
+  function tagLast(type, text) {
     if (!text) return;
-    const last = state.events[state.events.length - 1];
-    if (last && last.type === '異常') { last.text = text; save(); render(); }
-    close(); toast(`異常：${text}`);
+    let i = state.events.length - 1;
+    while (i >= 0 && AUTO_TYPES.includes(state.events[i].type)) i--;
+    const last = state.events[i];
+    if (last && last.type === type) { last.text = text; save(); render(); }
+    close(); toast(`${type}：${text}`);
   }
+  const tagAbn = text => tagLast('異常', text);
   $('abnChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) tagAbn(b.dataset.n); });
   $('abnCustomOk').addEventListener('click', () => tagAbn($('abnCustom').value.trim()));
+
+  // 掉隊：先記時間，再補原因（校正分數模型只用「沒力了」）
+  $('drop').addEventListener('pointerdown', e => {
+    e.preventDefault();
+    push({ type: '掉隊' }); vib([30, 60, 30]);
+    $('drop').classList.add('hit'); setTimeout(() => $('drop').classList.remove('hit'), 150);
+    $('dropCustom').value = ''; open('dropSheet');
+  });
+  $('dropChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) tagLast('掉隊', b.dataset.n); });
+  $('dropCustomOk').addEventListener('click', () => tagLast('掉隊', $('dropCustom').value.trim()));
+
+  // ── 選手設定 ──
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  function athNames() {
+    const names = Object.keys(EFFORT_PARAMS.athletes || {});
+    Object.keys(state.bodies).forEach(n => { if (!names.includes(n)) names.push(n); });
+    return names;
+  }
+  function fillStd() {
+    const name = $('pfName').value.trim();
+    const known = Boolean(Effort.athleteKey(EFFORT_PARAMS, name));
+    $('pfStd').hidden = known || !name;
+    const b = state.bodies[name];
+    $('pfHint').textContent = b && b.at ? `${name} 的身高體重是 ${b.at} 量的` : '';
+  }
+  function openAth() {
+    const p = state.profile || {};
+    $('athChips').innerHTML = athNames().map(n => `<button class="btn chip" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+    $('pfName').value = p.name || ''; $('pfCm').value = p.cm || ''; $('pfKg').value = p.kg || '';
+    $('pfRef').value = p.ref || ''; $('pfStdN').value = p.std || '';
+    $('cwaKey').value = cwa.key || ''; $('cwaStation').value = cwa.station || '';
+    $('windTest').textContent = windState.text;
+    fillStd(); open('athSheet');
+  }
+  $('athBtn').addEventListener('click', openAth);
+  $('athChips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const n = b.dataset.n, body = state.bodies[n] || {};
+    $('pfName').value = n; $('pfCm').value = body.cm || ''; $('pfKg').value = body.kg || '';
+    $('pfRef').value = body.ref || ''; $('pfStdN').value = body.std || '';
+    fillStd();
+  });
+  $('pfName').addEventListener('input', fillStd);
+  function saveCwaFromForm() {
+    const next = { key: $('cwaKey').value.trim(), station: $('cwaStation').value.trim().toUpperCase() };
+    const changed = next.key !== cwa.key || next.station !== cwa.station;
+    cwa = next;
+    try { localStorage.setItem(CWA_KEY, JSON.stringify(cwa)); } catch (e) {}
+    return changed;
+  }
+  $('pfOk').addEventListener('click', () => {
+    const name = $('pfName').value.trim(), cm = parseFloat($('pfCm').value), kg = parseFloat($('pfKg').value);
+    if (!name) { toast('請填姓名'); return; }
+    if (!(cm >= 80 && cm <= 220)) { toast('身高請填公分（80–220）'); return; }
+    if (!(kg >= 10 && kg <= 150)) { toast('體重請填公斤（10–150）'); return; }
+    const known = Boolean(Effort.athleteKey(EFFORT_PARAMS, name));
+    const ref = known ? null : parseFloat($('pfRef').value) || null, std = known ? null : parseFloat($('pfStdN').value) || null;
+    const old = state.profile || {}, oldBody = state.bodies[name] || {};
+    const sameBody = oldBody.cm === cm && oldBody.kg === kg;
+    const next = { name, cm, kg, at: sameBody && oldBody.at ? oldBody.at : today() };
+    if (ref && std) { next.ref = ref; next.std = std; }
+    state.bodies[name] = { ...next };
+    const changed = old.name !== name || old.cm !== cm || old.kg !== kg || old.ref !== next.ref || old.std !== next.std;
+    state.profile = next; state.athlete = name; save();
+    if (changed) {
+      const ev = { type: 'profile', name, cm, kg };
+      if (next.ref) { ev.ref = next.ref; ev.std = next.std; }
+      push(ev);
+    }
+    if (saveCwaFromForm()) { stationCache(null); refreshWind(true); }
+    close(); render(); toast(`選手：${name}`);
+  });
+  $('windNow').addEventListener('click', async () => {
+    saveCwaFromForm();
+    $('windTest').textContent = '抓取中…';
+    await refreshWind(true);
+    $('windTest').textContent = windState.text;
+  });
+
+  // ── 風速：手機定位 → 最近、有風速的氣象署自動站 → 逐時觀測（每小時更新，有新的一筆才記）──
+  const CWA_API = 'https://opendata.cwa.gov.tw/api/v1/rest/datastore/O-A0001-001';
+  let windState = { text: cwa.key ? '風：—' : '風：未設定授權碼', ok: false };
+  let lastFetch = 0, fetching = false, fix = null;
+  function setWind(text, ok) {
+    windState = { text, ok };
+    $('windInfo').textContent = text; $('windInfo').classList.toggle('bad', !ok);
+  }
+  function stationCache(list) {
+    if (list === undefined) {
+      const c = load(STATIONS_KEY);
+      return c && c.list && c.list.length && Date.now() - c.at < 7 * 86400000 ? c.list : null;
+    }
+    try { list ? localStorage.setItem(STATIONS_KEY, JSON.stringify({ at: Date.now(), list })) : localStorage.removeItem(STATIONS_KEY); } catch (e) {}
+  }
+  function getFix() {
+    return new Promise((res, rej) => {
+      if (!navigator.geolocation) return rej(new Error('這支手機不能定位'));
+      navigator.geolocation.getCurrentPosition(
+        p => res({ lat: p.coords.latitude, lon: p.coords.longitude, at: Date.now() }),
+        e => rej(new Error(e.code === 1 ? '定位被拒絕（到手機設定允許定位）' : '定位失敗')),
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+    });
+  }
+  function km(a, b) {
+    const R = 6371, rad = Math.PI / 180, dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function parseStations(json) {
+    const list = (((json || {}).records || {}).Station) || [];
+    const num = v => { const n = parseFloat(v); return Number.isFinite(n) && n >= 0 ? n : null; };
+    return list.map(s => {
+      const we = s.WeatherElement || {}, co = ((s.GeoInfo || {}).Coordinates) || [];
+      const c = co.find(x => x.CoordinateName === 'WGS84') || co[0] || {};
+      return { id: s.StationId, nm: s.StationName, lat: parseFloat(c.StationLatitude), lon: parseFloat(c.StationLongitude),
+               ob: (s.ObsTime || {}).DateTime, a: num(we.WindSpeed), g: num((we.GustInfo || {}).PeakGustSpeed), d: num(we.WindDirection) };
+    });
+  }
+  async function cwaGet(stationId) {
+    const u = new URL(CWA_API);
+    u.searchParams.set('Authorization', cwa.key); u.searchParams.set('format', 'JSON');
+    if (stationId) u.searchParams.set('StationId', stationId);
+    let r;
+    try { r = await fetch(u, { cache: 'no-store' }); } catch (e) { throw new Error('連不上氣象署'); }
+    if (r.status === 401 || r.status === 403) throw new Error('授權碼不對');
+    if (!r.ok) throw new Error(`氣象署回應 ${r.status}`);
+    return parseStations(await r.json());
+  }
+  function lastWind() {
+    for (let i = state.events.length - 1; i >= 0; i--) if (state.events[i].type === 'wind') return state.events[i];
+    return null;
+  }
+  function showWind(w) {
+    const age = (Date.now() - new Date(w.ob)) / 60000;
+    setWind(`風 ${num1(w.a)}／${num1(w.g)} ${w.nm || w.st} ${obHm(w.ob)}`, !(age > 100));
+  }
+  async function refreshWind(force) {
+    if (fetching) return;
+    if (!cwa.key) { setWind('風：未設定授權碼', false); return; }
+    // 已有風速：10 分鐘抓一次（測站每小時更新）；還沒有：2 分鐘後再試
+    if (!force && Date.now() - lastFetch < (lastWind() ? 10 : 2) * 60000) return;
+    fetching = true; lastFetch = Date.now();
+    try {
+      let cand, all = null;
+      if (cwa.station) cand = [{ id: cwa.station, km: null }];
+      else {
+        if (!fix || Date.now() - fix.at > 30 * 60000) fix = await getFix();
+        let list = stationCache();
+        if (!list) {
+          all = await cwaGet('');
+          list = all.filter(s => s.id && Number.isFinite(s.lat) && Number.isFinite(s.lon) && s.a != null)
+                    .map(({ id, nm, lat, lon }) => ({ id, nm, lat, lon }));
+          if (!list.length) throw new Error('氣象署沒有回傳測站');
+          stationCache(list);
+        }
+        cand = list.map(s => ({ ...s, km: km(fix, s) })).sort((x, y) => x.km - y.km).slice(0, 3);
+      }
+      let got = null;
+      for (const c of cand) {
+        const s = all ? all.find(x => x.id === c.id) : (await cwaGet(c.id))[0];
+        if (s && s.a != null) { got = { ...s, km: c.km }; break; }
+      }
+      if (!got) throw new Error(cwa.station ? `測站 ${cwa.station} 沒有風速` : '附近測站沒有風速');
+      const last = lastWind();
+      if (!last || last.st !== got.id || last.ob !== got.ob) {
+        const ev = { type: 'wind', st: got.id, nm: got.nm, ob: got.ob, a: got.a, g: got.g, d: got.d };
+        if (got.km != null) ev.km = Math.round(got.km * 10) / 10;
+        push(ev);
+      }
+      showWind(got);
+    } catch (e) {
+      setWind('風：' + e.message, false);
+    } finally { fetching = false; }
+  }
+  setInterval(() => { if (document.visibilityState === 'visible') refreshWind(false); }, 60000);
 
   // 備註：時間取打開當下
   let noteAt = 0;
@@ -686,10 +1189,23 @@
   /* encode-v2:end */
   if (typeof window !== 'undefined') window.rinkEncodeV2 = encodeV2;
 
+  // 匯出都帶選手身高體重（profile）和分數模型參數版本（pv），校正時才知道當時是用什麼算的
+  function exportProfile() {
+    const p = state.profile; if (!p) return null;
+    const o = { name: p.name, cm: p.cm, kg: p.kg, at: p.at };
+    if (p.ref) { o.ref = p.ref; o.std = p.std; }
+    return o;
+  }
   function compactText() {
     const { t0, e } = encodeV2(state.events);
     return JSON.stringify({ app: 'rink-log', version: 2, exported: new Date().toISOString(), athlete: state.athlete,
+      profile: exportProfile(), pv: EFFORT_PARAMS.version || null,
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone, t0, e });
+  }
+  // 每筆事件當時的風（前面最近一筆 wind 事件）
+  function windOfEach(events) {
+    let w = null;
+    return events.map(e => { if (e.type === 'wind') w = e; return w; });
   }
   // 超過 SPLIT_AT 字就切段；每段第一行是 #rink-log 選手 k/n，貼的順序不重要
   function parts(text) {
@@ -703,8 +1219,13 @@
       app: 'rink-log', version: 1,
       exported: new Date().toISOString(),
       athlete: state.athlete,
+      profile: exportProfile(), pv: EFFORT_PARAMS.version || null,
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      events: state.events.map(e => ({ ...e, iso: new Date(e.t).toISOString() })),
+      events: (ws => state.events.map((e, i) => {
+        const o = { ...e, iso: new Date(e.t).toISOString() };
+        if (ws[i] && e.type !== 'wind') o.wind = { st: ws[i].st, a: ws[i].a, g: ws[i].g, ob: ws[i].ob };
+        return o;
+      }))(windOfEach(state.events)),
     };
   }
   function fname(ext) {
@@ -712,10 +1233,13 @@
     return `rink-${day}-${state.athlete || 'x'}.${ext}`;
   }
   function csv() {
-    const head = 'iso,epoch_ms,athlete,set,type,lap,text\n';
+    const head = 'iso,epoch_ms,athlete,set,type,lap,text,wind_ms,gust_ms,station,obs_time\n';
     const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    return head + state.events.map(e => [new Date(e.t).toISOString(), e.t, state.athlete, e.set, e.type, e.lap,
-      e.text || (e.type === 'finish' ? `累${e.tired} 痛:${e.pain} 喘:${e.wheeze}` : '')].map(q).join(',')).join('\n');
+    const ws = windOfEach(state.events);
+    return head + state.events.map((e, i) => [new Date(e.t).toISOString(), e.t, state.athlete, e.set, e.type, e.lap,
+      e.text || (e.type === 'finish' ? `累${e.tired} 痛:${e.pain} 喘:${e.wheeze}` : '')
+        || (e.type === 'profile' ? `${e.name} ${e.cm} cm ${e.kg} kg` : ''),
+      ws[i] && ws[i].a, ws[i] && ws[i].g, ws[i] && (ws[i].nm || ws[i].st), ws[i] && ws[i].ob].map(q).join(',')).join('\n');
   }
   function download(name, text, type) {
     const a = document.createElement('a');
@@ -751,8 +1275,12 @@
       toast('已複製');
     } else toast('複製失敗，請長按下面的文字框');
   });
-  $('athlete').addEventListener('input', e => { state.athlete = e.target.value.trim(); save(); refreshExport(); });
-  $('export').addEventListener('click', () => { $('athlete').value = state.athlete || ''; refreshExport(); open('exportSheet'); });
+  function renderExpAth() {
+    const p = state.profile;
+    $('expAth').innerHTML = profileOk(p) ? `<b>${esc(p.name)}</b> ${p.cm} cm・${p.kg} kg` : '<span style="color:var(--warn)">還沒設定選手</span>';
+  }
+  $('expAthEdit').addEventListener('click', () => { close(); openAth(); });
+  $('export').addEventListener('click', () => { renderExpAth(); refreshExport(); open('exportSheet'); });
   $('csvBtn').addEventListener('click', () => download(fname('csv'), '﻿' + csv(), 'text/csv'));
   $('shareBtn').addEventListener('click', async () => {
     const text = JSON.stringify(payload(), null, 1);
@@ -765,6 +1293,7 @@
   $('clearBtn').addEventListener('click', () => {
     if (!confirm('確定清除全部紀錄？請先確認已匯出。')) return;
     state.events = []; save(); render(); close(); toast('已清除');
+    setTimeout(openAth, 300);     // 新的一堂：先確認這次記的是誰
   });
 
   // 螢幕常亮
@@ -776,6 +1305,8 @@
   document.addEventListener('pointerdown', keepAwake, { once: true });
 
   render(); tick();
+  { const lw = lastWind(); if (lw) showWind(lw); else setWind(windState.text, false); }
+  setTimeout(() => refreshWind(false), 1500);
 })();
 </script>
 </body>
