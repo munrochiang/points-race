@@ -305,6 +305,7 @@
     </div>
     <div class="hint" id="pfHint"></div>
     <h3 class="sub">風速（氣象署測站）</h3>
+    <div class="field"><label style="width:auto"><input type="checkbox" id="indoor"> 室內場：不算風（只限今天，明天自動恢復）</label></div>
     <div class="field"><label>授權碼</label><input type="text" id="cwaKey" placeholder="可以不填" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
     <div class="field"><label>測站</label><input type="text" id="cwaStation" placeholder="空白＝自動找最近的測站" autocapitalize="characters" spellcheck="false"></div>
     <div class="hint">授權碼可以不填：不填就用「民生公共物聯網」，一樣是氣象署自動站的逐時觀測，通常晚約 1 小時才有。有氣象署授權碼就填（只存在這支手機）。測站留空會用手機定位找最近、有風速的測站（座標不會送出去）；要固定同一站就填站號（例：松山 C0AH70）。</div>
@@ -536,9 +537,11 @@ const Effort = (() => {
     const end = t1 == null ? Infinity : t1;
     const use = (before.length ? [before[before.length - 1]] : []).concat(ws.filter(e => e.t > t0 && e.t <= end));
     if (!use.length) return null;
+    const last = use[use.length - 1];
+    if (last.src === 'indoor') return { avg: 0, gust: 0, n: use.length, last };   // 最後一筆是室內＝整組當無風
     const avg = use.reduce((s, e) => s + e.a, 0) / use.length;
     const gust = use.reduce((s, e) => s + (e.g != null ? e.g : e.a), 0) / use.length;
-    return { avg, gust, n: use.length, last: use[use.length - 1] };
+    return { avg, gust, n: use.length, last };
   }
   return { athleteKey, bsa, airTerm, power, eqPace, effWind, lapPts, cp, wbal, modeAvgs, scoreW, toTarget,
            sets, median, pyRound, cleanInfo, isLong, windFor };
@@ -577,6 +580,9 @@ const Effort = (() => {
   // 風速：授權碼、指定測站只存在這支手機，清除紀錄不會清掉
   const CWA_KEY = 'rink-log:cwa', STATIONS_KEY = 'rink-log:stations';
   let cwa = load(CWA_KEY) || { key: '', station: '' };
+  // 室內場：存當天日期，隔天自動恢復抓測站風速（免得忘了關）
+  const INDOOR_KEY = 'rink-log:indoor';
+  const indoorOn = () => load(INDOOR_KEY) === today();
   const AUTO_TYPES = ['wind', 'profile'];   // app 自己記的事件，「復原」不會動到
 
   function load(k) {
@@ -740,6 +746,7 @@ const Effort = (() => {
       else if (e.type === 'note') w = `📝 ${esc(e.text)}`;
       else if (e.type === '異常') w = `<b>⚠ 異常</b>${e.text ? '：' + esc(e.text) : ''}`;
       else if (e.type === 'finish') w = `收操 累${e.tired} 痛:${esc(e.pain || '無')} 喘:${esc(e.wheeze || '無')}`;
+      else if (e.type === 'wind' && e.src === 'indoor') w = '🏠 室內：不算風';
       else if (e.type === 'wind') w = `🌬 風 ${num1(e.a)}／陣風 ${num1(e.g)} m/s　${esc(e.nm || e.st)} ${obHm(e.ob)}`;
       else if (e.type === 'profile') w = `👤 ${esc(e.name)} ${e.cm} cm ${e.kg} kg`;
       else w = `<b>${esc(e.type)}</b>${e.text ? '：' + esc(e.text) : ''}`;
@@ -800,7 +807,7 @@ const Effort = (() => {
       const ma = Effort.modeAvgs(laps), tf = ma['跟'] || (laps.length ? laps.reduce((x, l) => x + l[0], 0) / laps.length : 0);
       const nl = laps.filter(l => l[1] === '帶').length;
       $('efMeta').textContent = `${s.closed ? '上一組' : '這組'} ${laps.length} 圈${nl ? `（帶 ${nl}）` : ''}・照跟 ${tf.toFixed(1)} 秒算・存量 ${Math.max(0, Math.round(r.reserve * 100))}%・`
-        + (w ? `風 ${avg.toFixed(1)}／${gust.toFixed(1)}` : '沒有風速');
+        + (!w ? '沒有風速' : w.last.src === 'indoor' ? '室內' : `風 ${avg.toFixed(1)}／${gust.toFixed(1)}`);
     } catch (err) { el.hidden = true; }
   }
 
@@ -989,6 +996,7 @@ const Effort = (() => {
     $('pfName').value = p.name || ''; $('pfCm').value = p.cm || ''; $('pfKg').value = p.kg || '';
     $('pfRef').value = p.ref || ''; $('pfStdN').value = p.std || '';
     $('cwaKey').value = cwa.key || ''; $('cwaStation').value = cwa.station || '';
+    $('indoor').checked = indoorOn();
     $('windTest').textContent = windState.text;
     fillStd(); open('athSheet');
   }
@@ -1007,6 +1015,11 @@ const Effort = (() => {
     cwa = next;
     try { localStorage.setItem(CWA_KEY, JSON.stringify(cwa)); } catch (e) {}
     return changed;
+  }
+  function setIndoor(on) {
+    if (on === indoorOn()) return false;
+    try { on ? localStorage.setItem(INDOOR_KEY, JSON.stringify(today())) : localStorage.removeItem(INDOOR_KEY); } catch (e) {}
+    return true;
   }
   $('pfOk').addEventListener('click', () => {
     const name = $('pfName').value.trim(), cm = parseFloat($('pfCm').value), kg = parseFloat($('pfKg').value);
@@ -1027,15 +1040,17 @@ const Effort = (() => {
       if (next.ref) { ev.ref = next.ref; ev.std = next.std; }
       push(ev);
     }
-    if (saveCwaFromForm()) { stationCache(null); refreshWind(true); }
+    const indoorChanged = setIndoor($('indoor').checked), cwaChanged = saveCwaFromForm();
+    if (cwaChanged) stationCache(null);
+    if (indoorChanged || cwaChanged) refreshWind(true);
     close(); render(); toast(`選手：${name}`);
   });
   $('windNow').addEventListener('click', async () => {
-    saveCwaFromForm();
+    saveCwaFromForm(); setIndoor($('indoor').checked);
     $('windTest').textContent = '抓取中…';
     await refreshWind(true);
     const lw = lastWind();
-    $('windTest').textContent = windState.text + (windState.ok && lw ? `（來源：${SRC_NAME[lw.src] || lw.src}）` : '') + (windNote ? `；${windNote}` : '');
+    $('windTest').textContent = windState.text + (windState.ok && lw && lw.src !== 'indoor' ? `（來源：${SRC_NAME[lw.src] || lw.src}）` : '') + (windNote ? `；${windNote}` : '');
   });
 
   // ── 風速：手機定位 → 最近、有風速的氣象署自動站 → 逐時觀測（每小時更新，有新的一筆才記）──
@@ -1126,6 +1141,7 @@ const Effort = (() => {
     return null;
   }
   function showWind(w) {
+    if (w.src === 'indoor') { setWind('🏠 室內・不算風', true); return; }
     const age = (Date.now() - new Date(w.ob)) / 60000;
     setWind(`風 ${num1(w.a)}／${w.g == null ? '—' : num1(w.g)} ${w.nm || w.st} ${obHm(w.ob)}`, !(age > 150));
   }
@@ -1158,6 +1174,11 @@ const Effort = (() => {
   let windNote = '';
   async function refreshWind(force) {
     if (fetching) return;
+    if (indoorOn()) {                 // 室內：記一筆「風 0」，分數就當無風算；不抓測站
+      const last = lastWind();
+      if (!last || last.src !== 'indoor') push({ type: 'wind', src: 'indoor', nm: '室內', a: 0, g: 0 });
+      windNote = ''; showWind(lastWind()); return;
+    }
     // 已有風速：10 分鐘抓一次（測站每小時更新）；還沒有：2 分鐘後再試
     if (!force && Date.now() - lastFetch < (lastWind() ? 10 : 2) * 60000) return;
     fetching = true; lastFetch = Date.now();
@@ -1273,7 +1294,7 @@ const Effort = (() => {
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
       events: (ws => state.events.map((e, i) => {
         const o = { ...e, iso: new Date(e.t).toISOString() };
-        if (ws[i] && e.type !== 'wind') o.wind = { st: ws[i].st, a: ws[i].a, g: ws[i].g, ob: ws[i].ob };
+        if (ws[i] && e.type !== 'wind') o.wind = { src: ws[i].src, st: ws[i].st, a: ws[i].a, g: ws[i].g, ob: ws[i].ob };
         return o;
       }))(windOfEach(state.events)),
     };
