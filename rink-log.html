@@ -305,9 +305,9 @@
     </div>
     <div class="hint" id="pfHint"></div>
     <h3 class="sub">風速（氣象署測站）</h3>
-    <div class="field"><label>授權碼</label><input type="text" id="cwaKey" placeholder="CWA-…" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+    <div class="field"><label>授權碼</label><input type="text" id="cwaKey" placeholder="可以不填" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
     <div class="field"><label>測站</label><input type="text" id="cwaStation" placeholder="空白＝自動找最近的測站" autocapitalize="characters" spellcheck="false"></div>
-    <div class="hint">授權碼只存在這支手機：到「氣象資料開放平臺」登入會員，就能取得授權碼。測站留空會用手機定位找最近、有風速的測站；要固定同一站就填代號（例：C0AH7）。</div>
+    <div class="hint">授權碼可以不填：不填就用「民生公共物聯網」，一樣是氣象署自動站的逐時觀測，通常晚約 1 小時才有。有氣象署授權碼就填（只存在這支手機）。測站留空會用手機定位找最近、有風速的測站（座標不會送出去）；要固定同一站就填站號（例：松山 C0AH70）。</div>
     <div class="stack" style="margin-top:8px">
       <button class="btn btn-small" id="windNow">現在抓一次風速</button>
       <div class="hint" id="windTest" style="margin-top:0"></div>
@@ -1038,19 +1038,24 @@ const Effort = (() => {
   });
 
   // ── 風速：手機定位 → 最近、有風速的氣象署自動站 → 逐時觀測（每小時更新，有新的一筆才記）──
+  // 來源：有填授權碼就用氣象署開放資料 API；沒填就用民生公共物聯網（同一份氣象署自動站觀測，不用授權碼，通常晚約 1 小時）
+  // 手機座標只在手機上算距離，不會送出去；送出去的只有站號
   const CWA_API = 'https://opendata.cwa.gov.tw/api/v1/rest/datastore/O-A0001-001';
-  let windState = { text: cwa.key ? '風：—' : '風：未設定授權碼', ok: false };
+  const STA_API = 'https://sta.colife.org.tw/STA_Weather/v1.0/Things';
+  const windSrc = () => cwa.key ? 'cwa' : 'sta';
+  let windState = { text: '風：—', ok: false };
   let lastFetch = 0, fetching = false, fix = null;
   function setWind(text, ok) {
     windState = { text, ok };
     $('windInfo').textContent = text; $('windInfo').classList.toggle('bad', !ok);
   }
   function stationCache(list) {
+    const k = STATIONS_KEY + ':' + windSrc();
     if (list === undefined) {
-      const c = load(STATIONS_KEY);
-      return c && c.list && c.list.length && Date.now() - c.at < 7 * 86400000 ? c.list : null;
+      const c = load(k);
+      return c && c.list && c.list.length && Date.now() - c.at < 30 * 86400000 ? c.list : null;
     }
-    try { list ? localStorage.setItem(STATIONS_KEY, JSON.stringify({ at: Date.now(), list })) : localStorage.removeItem(STATIONS_KEY); } catch (e) {}
+    try { list ? localStorage.setItem(k, JSON.stringify({ at: Date.now(), list })) : localStorage.removeItem(k); } catch (e) {}
   }
   function getFix() {
     return new Promise((res, rej) => {
@@ -1066,25 +1071,54 @@ const Effort = (() => {
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
     return 2 * R * Math.asin(Math.sqrt(h));
   }
-  function parseStations(json) {
-    const list = (((json || {}).records || {}).Station) || [];
-    const num = v => { const n = parseFloat(v); return Number.isFinite(n) && n >= 0 ? n : null; };
+  const numOk = v => { const n = parseFloat(v); return Number.isFinite(n) && n >= 0 ? n : null; };   // -99＝沒資料
+  // 站號一律 6 碼（網頁上常寫 5 碼，例 C0AH7 → C0AH70）
+  const normId = v => { v = String(v || '').trim().toUpperCase(); return v.length === 5 ? v + '0' : v; };
+  async function getJson(url, who) {
+    let r;
+    try { r = await fetch(url, { cache: 'no-store' }); } catch (e) { throw new Error(`連不上${who}`); }
+    if (r.status === 401 || r.status === 403) throw new Error('授權碼不對');
+    if (!r.ok) throw new Error(`${who}回應 ${r.status}`);
+    return r.json();
+  }
+  // 氣象署：不給站號＝全部測站（含最新觀測）
+  async function cwaGet(id) {
+    const u = new URL(CWA_API);
+    u.searchParams.set('Authorization', cwa.key); u.searchParams.set('format', 'JSON');
+    if (id) u.searchParams.set('StationId', id);
+    const list = ((((await getJson(u, '氣象署')) || {}).records || {}).Station) || [];
     return list.map(s => {
       const we = s.WeatherElement || {}, co = ((s.GeoInfo || {}).Coordinates) || [];
       const c = co.find(x => x.CoordinateName === 'WGS84') || co[0] || {};
       return { id: s.StationId, nm: s.StationName, lat: parseFloat(c.StationLatitude), lon: parseFloat(c.StationLongitude),
-               ob: (s.ObsTime || {}).DateTime, a: num(we.WindSpeed), g: num((we.GustInfo || {}).PeakGustSpeed), d: num(we.WindDirection) };
+               ob: (s.ObsTime || {}).DateTime, a: numOk(we.WindSpeed), g: numOk((we.GustInfo || {}).PeakGustSpeed), d: numOk(we.WindDirection) };
     });
   }
-  async function cwaGet(stationId) {
-    const u = new URL(CWA_API);
-    u.searchParams.set('Authorization', cwa.key); u.searchParams.set('format', 'JSON');
-    if (stationId) u.searchParams.set('StationId', stationId);
-    let r;
-    try { r = await fetch(u, { cache: 'no-store' }); } catch (e) { throw new Error('連不上氣象署'); }
-    if (r.status === 401 || r.status === 403) throw new Error('授權碼不對');
-    if (!r.ok) throw new Error(`氣象署回應 ${r.status}`);
-    return parseStations(await r.json());
+  // 民生公共物聯網：測站清單（一次最多 1000 站，要翻頁）
+  async function staStations() {
+    const out = []; let url = `${STA_API}?$select=name,properties&$expand=Locations($select=location)&$top=1000`;
+    for (let page = 0; url && page < 5; page++) {
+      const j = await getJson(url, '民生物聯網');
+      for (const t of j.value || []) {
+        const c = ((((t.Locations || [])[0]) || {}).location || {}).coordinates;
+        if (c) out.push({ id: t.name, nm: (t.properties || {}).stationName || t.name, lon: +c[0], lat: +c[1] });
+      }
+      url = j['@iot.nextLink'];
+    }
+    return out;
+  }
+  // 民生公共物聯網：幾個站最新一筆風速、陣風、風向
+  async function staLatest(ids) {
+    const f = ids.map(id => `name eq '${String(id).replace(/'/g, '')}'`).join(' or ');
+    const ex = "Datastreams($filter=name eq 'WindSpeed' or name eq 'PeakGustSpeed' or name eq 'WindDirection';$select=name;"
+      + "$expand=Observations($top=1;$orderby=phenomenonTime desc;$select=phenomenonTime,result))";
+    const j = await getJson(`${STA_API}?$filter=${encodeURIComponent(f)}&$select=name,properties&$expand=${encodeURIComponent(ex)}`, '民生物聯網');
+    return (j.value || []).map(t => {
+      const ob = n => { const d = (t.Datastreams || []).find(x => x.name === n); return (d && d.Observations && d.Observations[0]) || {}; };
+      const ws = ob('WindSpeed');
+      return { id: t.name, nm: (t.properties || {}).stationName || t.name, ob: ws.phenomenonTime,
+               a: numOk(ws.result), g: numOk(ob('PeakGustSpeed').result), d: numOk(ob('WindDirection').result) };
+    });
   }
   function lastWind() {
     for (let i = state.events.length - 1; i >= 0; i--) if (state.events[i].type === 'wind') return state.events[i];
@@ -1092,38 +1126,41 @@ const Effort = (() => {
   }
   function showWind(w) {
     const age = (Date.now() - new Date(w.ob)) / 60000;
-    setWind(`風 ${num1(w.a)}／${num1(w.g)} ${w.nm || w.st} ${obHm(w.ob)}`, !(age > 100));
+    setWind(`風 ${num1(w.a)}／${w.g == null ? '—' : num1(w.g)} ${w.nm || w.st} ${obHm(w.ob)}`, !(age > 150));
   }
   async function refreshWind(force) {
     if (fetching) return;
-    if (!cwa.key) { setWind('風：未設定授權碼', false); return; }
     // 已有風速：10 分鐘抓一次（測站每小時更新）；還沒有：2 分鐘後再試
     if (!force && Date.now() - lastFetch < (lastWind() ? 10 : 2) * 60000) return;
     fetching = true; lastFetch = Date.now();
+    const src = windSrc();
     try {
       let cand, all = null;
-      if (cwa.station) cand = [{ id: cwa.station, km: null }];
+      if (cwa.station) cand = [{ id: normId(cwa.station), km: null }];
       else {
         if (!fix || Date.now() - fix.at > 30 * 60000) fix = await getFix();
         let list = stationCache();
         if (!list) {
-          all = await cwaGet('');
-          list = all.filter(s => s.id && Number.isFinite(s.lat) && Number.isFinite(s.lon) && s.a != null)
-                    .map(({ id, nm, lat, lon }) => ({ id, nm, lat, lon }));
-          if (!list.length) throw new Error('氣象署沒有回傳測站');
+          if (src === 'cwa') { all = await cwaGet(''); list = all.filter(s => s.a != null); }
+          else list = await staStations();
+          list = list.filter(s => s.id && Number.isFinite(s.lat) && Number.isFinite(s.lon)).map(({ id, nm, lat, lon }) => ({ id, nm, lat, lon }));
+          if (!list.length) throw new Error('沒有拿到測站清單');
           stationCache(list);
         }
-        cand = list.map(s => ({ ...s, km: km(fix, s) })).sort((x, y) => x.km - y.km).slice(0, 3);
+        cand = list.map(s => ({ ...s, km: km(fix, s) })).sort((x, y) => x.km - y.km).slice(0, 5);
       }
+      const obs = src === 'sta' ? await staLatest(cand.map(c => c.id)) : (all || []);
+      const fresh = s => s && s.a != null && s.ob && Date.now() - new Date(s.ob) < 3 * 3600000;   // 3 小時內的觀測才用
       let got = null;
       for (const c of cand) {
-        const s = all ? all.find(x => x.id === c.id) : (await cwaGet(c.id))[0];
-        if (s && s.a != null) { got = { ...s, km: c.km }; break; }
+        let s = obs.find(x => x.id === c.id);
+        if (!s && src === 'cwa' && !all) s = (await cwaGet(c.id))[0];
+        if (fresh(s)) { got = { ...s, km: c.km }; break; }
       }
-      if (!got) throw new Error(cwa.station ? `測站 ${cwa.station} 沒有風速` : '附近測站沒有風速');
+      if (!got) throw new Error(cwa.station ? `測站 ${normId(cwa.station)} 沒有最新風速` : '附近測站沒有最新風速');
       const last = lastWind();
       if (!last || last.st !== got.id || last.ob !== got.ob) {
-        const ev = { type: 'wind', st: got.id, nm: got.nm, ob: got.ob, a: got.a, g: got.g, d: got.d };
+        const ev = { type: 'wind', src, st: got.id, nm: got.nm, ob: got.ob, a: got.a, g: got.g, d: got.d };
         if (got.km != null) ev.km = Math.round(got.km * 10) / 10;
         push(ev);
       }
