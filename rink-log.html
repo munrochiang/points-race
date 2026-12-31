@@ -488,7 +488,8 @@ const Effort = (() => {
       }
       else if (ty === 'note') {
         const txt = e.text || ''; cur.notes.push(txt);
-        if (['跟上', '接回', '接上'].some(k => txt.includes(k))) cur.dropped = false;
+        // 接回：掉隊後備註寫跟上／接回／接上／跟回（例「又跟回來」），接回一定是跟
+        if (['跟上', '接回', '接上', '跟回'].some(k => txt.includes(k))) { if (cur.dropped) cur.mode = '跟'; cur.dropped = false; }
       }
       else if (ty === 'set_end') { cur.t1 = e.t; cur.closed = true; cur = null; }
     }
