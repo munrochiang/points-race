@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>走路貓 頭</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column like a kit instruction booklet; parts are drawn on light "paper" sheets in both themes. */
+:root {
+  --bg: #f4f6f3;
+  --fg: #1c2427;
+  --muted: #59666a;
+  --card: #ffffff;
+  --line: #d6ddda;
+  --accent: #d9432c;      /* Nezha red-orange */
+  --accent-soft: #fbe3de;
+  --teal: #12899a;        /* sonar */
+  --teal-soft: #dbf1f3;
+  --yellow: #f2b705;      /* beams */
+  --yellow-soft: #fdf1c7;
+  --sheet: #ffffff;       /* diagram paper stays light, like the official step images */
+  --sheet-ink: #1c2427;
+  --code-bg: #eef1ef;
+  --font-display: "Chiron GoRound TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12181a; --fg: #e6ecea; --muted: #9aa7a9; --card: #1a2225; --line: #2c373a;
+    --accent: #ff6b52; --accent-soft: #3a211c; --teal: #46c3d3; --teal-soft: #15343a;
+    --yellow: #f5c53a; --yellow-soft: #3a3115; --sheet: #f7f8f6; --sheet-ink: #1c2427; --code-bg: #182023;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12181a; --fg: #e6ecea; --muted: #9aa7a9; --card: #1a2225; --line: #2c373a;
+  --accent: #ff6b52; --accent-soft: #3a211c; --teal: #46c3d3; --teal-soft: #15343a;
+  --yellow: #f5c53a; --yellow-soft: #3a3115; --sheet: #f7f8f6; --sheet-ink: #1c2427; --code-bg: #182023;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.75; }
+.wrap { max-width: 880px; margin: 0 auto; padding-block: 28px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(2rem, 6vw, 2.9rem); font-weight: 700; }
+h2 { font-size: 1.6rem; font-weight: 700; display: flex; align-items: baseline; gap: 12px; }
+h3 { font-size: 1.15rem; font-weight: 700; }
+p { margin: 0; }
+section { display: grid; gap: 18px; min-width: 0; }
+.part-no { font-family: var(--font-mono); font-size: .8rem; font-weight: 600; letter-spacing: .08em; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
+.lead { font-size: 1.1rem; color: var(--muted); max-width: 62ch; }
+.muted { color: var(--muted); }
+code, .mono { font-family: var(--font-mono); font-size: .9em; }
+:not(pre) > code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; }
+a { color: var(--teal); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: center; }
+.hero img { border-radius: 14px; background: var(--sheet); border: 1px solid var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: .85rem; border-radius: 999px; padding: 3px 12px; background: var(--card); border: 1px solid var(--line); }
+.chip b { color: var(--accent); }
+@media (max-width: 720px) { .hero { grid-template-columns: 1fr; } }
+
+/* callouts */
+.note { border-radius: 12px; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); display: grid; gap: 6px; }
+.note.skip { background: var(--accent-soft); border-color: transparent; }
+.note.tip { background: var(--teal-soft); border-color: transparent; }
+.note.warn { background: var(--yellow-soft); border-color: transparent; }
+.note strong:first-child { font-family: var(--font-display); }
+
+/* official step gallery */
+.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.step { margin: 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.step img { width: 100%; display: block; }
+.step figcaption { font-size: .85rem; color: var(--sheet-ink); padding: 6px 12px 10px; border-top: 1px solid #e3e7e5; }
+.step.wide { grid-column: 1 / -1; }
+
+/* our own build steps */
+.build { display: grid; gap: 22px; }
+.bstep { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.bstep .num { font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; color: var(--yellow); line-height: 1; -webkit-text-stroke: 1.5px var(--fg); }
+.bstep .txt { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.bstep ul, .bstep ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.sheet { background: var(--sheet); border-radius: 10px; border: 1px solid var(--line); }
+.sheet svg { display: block; width: 100%; height: auto; }
+@media (max-width: 720px) { .bstep { grid-template-columns: 1fr; } }
+
+/* parts table */
+.parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.part { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: center; }
+.part svg { width: 54px; height: 40px; background: var(--sheet); border-radius: 6px; }
+.part .q { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.part small { display: block; color: var(--muted); line-height: 1.4; }
+
+/* tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-display); font-weight: 700; background: var(--code-bg); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { font-variant-numeric: tabular-nums; text-align: right; }
+
+/* wiring */
+.wire { display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 20px; align-items: center; }
+.wire img { background: var(--sheet); border-radius: 12px; border: 1px solid var(--line); }
+.ports { display: grid; gap: 8px; }
+.port { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; }
+.port .tag { font-family: var(--font-mono); font-weight: 600; text-align: center; border-radius: 8px; padding: 4px 0; color: #fff; background: var(--accent); }
+.port .tag.s { background: #3b4448; }
+.port .tag.m { background: #3b4448; }
+@media (max-width: 640px) { .wire { grid-template-columns: 1fr; } }
+
+/* code */
+.codebar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+button.copy { font: 600 .95rem var(--font-body); color: #fff; background: var(--accent); border: 0; border-radius: 10px; padding: 8px 16px; cursor: pointer; }
+button.copy:hover { filter: brightness(1.08); }
+pre.code { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--font-mono); tab-size: 4; }
+
+/* thinking diagram */
+.think { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: center; }
+@media (max-width: 640px) { .think { grid-template-columns: 1fr; } }
+ol.flow { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+@media (prefers-reduced-motion: no-preference) { .ray { transition: opacity .2s; } }
+
+.shot { margin: 0; background: #fff; border-radius: 10px; border: 1px solid var(--line); overflow: hidden; }
+.shot img { display: block; width: 100%; height: auto; }
+.part img { width: 54px; height: 40px; object-fit: contain; background: #fff; border-radius: 6px; }
+.port .tag.j { background: #c2410c; }
+.cb { display: inline-block; width: 1.05em; height: 1.05em; border: 2px solid currentColor; border-radius: 3px; vertical-align: -0.18em; margin-right: .3em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div style="display:grid; gap:16px; min-width:0">
+    <p class="mono muted" style="letter-spacing:.06em">NEZHA INVENTOR'S KIT V2 · 走路貓</p>
+    <h1>走路貓：頭和胸口</h1>
+    <p class="lead">幫貓裝上會轉的頭（超音波）和胸口的眼睛（AI 鏡頭）。身體不用拆。</p>
+    <div class="chips">
+      <span class="chip">頭：<b>小伺服＋超音波</b></span>
+      <span class="chip">胸口：<b>AI 鏡頭</b></span>
+      <span class="chip">身體：<b>不用拆</b></span>
+    </div>
+  </div>
+  <figure class="shot"><img src="img/h-hero.png" alt="走路貓完成圖：背的最前面立著兩根白色樑當脖子，上面是小伺服和超音波；胸口往前伸，AI 鏡頭立在最前面"></figure>
+</header>
+
+<section id="prep">
+<h2><span class="part-no">第 1 部分</span>準備</h2>
+<p>身體要先組好、會走。哪吒盒先關掉電源。</p>
+<figure class="shot" style="max-width:620px"><img src="img/h-hero-side.png" alt="從側面看：胸口的 AI 鏡頭在最前面，頭在它的後上方"><figcaption style="padding:6px 12px 10px">從側面看。鏡頭在前面看人和球，頭在上面轉來轉去量距離。</figcaption></figure>
+<h3>零件清單</h3>
+<div class="parts">
+<div class="part"><img src="img/part-lens.png" alt=""><div><span class="q">×1</span> AI 鏡頭</div></div>
+<div class="part"><img src="img/part-servo9.png" alt=""><div><span class="q">×1</span> 小伺服（270°）</div></div>
+<div class="part"><img src="img/part-sonar.png" alt=""><div><span class="q">×1</span> 超音波感測器</div></div>
+<div class="part"><img src="img/part-uframe.png" alt=""><div><span class="q">×1</span> 灰色 U 形框</div></div>
+<div class="part"><img src="img/part-beam7w.png" alt=""><div><span class="q">×4</span> 白色 7 孔樑</div></div>
+<div class="part"><img src="img/part-beam7y.png" alt=""><div><span class="q">×1</span> 黃色 7 孔樑</div></div>
+<div class="part"><img src="img/part-bent4.png" alt=""><div><span class="q">×2</span> 灰色彎的四插銷接頭</div></div>
+<div class="part"><img src="img/part-block3.png" alt=""><div><span class="q">×1</span> 黑色十字孔接頭（1 個十字孔＋2 個圓孔）</div></div>
+<div class="part"><img src="img/part-axle3.png" alt=""><div><span class="q">×2</span> 灰色 3 格軸</div></div>
+<div class="part"><img src="img/part-halfbush.png" alt=""><div><span class="q">×4</span> 黃色半軸套</div></div>
+<div class="part"><img src="img/part-pin.png" alt=""><div><span class="q">×10</span> 黑色插銷</div></div>
+<div class="part"><img src="img/part-bluepin.png" alt=""><div><span class="q">×1</span> 藍色長插銷（3 格）</div></div>
+</div>
+<p class="muted">另外要 2 條接感測器的線（套件裡的 RJ11 線）。</p>
+</section>
+<section id="chest">
+<h2><span class="part-no">第 2 部分</span>胸口和鏡頭</h2>
+<p>背上那兩根白色長樑的前端，往前接出一段胸口，鏡頭站在最前面。</p>
+<div class="build">
+<div class="bstep" id="s1">
+  <div class="txt"><p>先把 2 根黑色插銷插進一根白色 7 孔樑的<b>第 1、3 個孔</b>。再從<b>下面</b>把它壓到背上白色長樑的前端底下：插銷插進白色長樑<b>最前面的孔</b>和<b>第 3 個孔</b>。兩邊都做。</p><p>白色 7 孔樑會比長樑往前多伸出 4 個孔，像貓的胸口。</p></div>
+  <figure class="sheet shot"><img src="img/h-01.png" alt="第 1 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s2">
+  <div class="txt"><p>灰色 U 形框平放在 7 孔樑<b>下面</b>，底邊在<b>前面</b>，開口朝後。灰色 3 格軸的上端先套一個黃色半軸套，從上面穿過 7 孔樑<b>從前面數第 3 個孔</b>，再穿過 U 形框手臂上的直孔，下面再套一個半軸套。兩邊都做。</p><p>U 形框手臂上有 2 個直孔：用<b>離底邊比較遠</b>的那個（不是角上的）。</p></div>
+  <figure class="sheet shot"><img src="img/h-02.png" alt="第 2 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s3">
+  <div class="txt"><p>從上面看，圖的上方是貓的前面。U 形框底邊朝開口的那面有 3 個孔：<b>左右兩個</b>各插一根黑色插銷，中間空著。</p></div>
+  <figure class="sheet shot"><img src="img/h-03.png" alt="第 3 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s4">
+  <div class="txt"><p>先把一條線插進 AI 鏡頭底座的藍色插座（插座口朝下）。鏡頭立起來，<b>鏡頭朝前、螢幕朝後</b>，底座放進 U 形框的開口，往前壓到兩根插銷上。</p><p>底座會剛好卡在 U 形框的兩根手臂中間。</p></div>
+  <figure class="sheet shot"><img src="img/h-04.png" alt="第 4 步組裝圖" loading="lazy"></figure>
+</div>
+</div>
+</section>
+<section id="neck">
+<h2><span class="part-no">第 3 部分</span>脖子和小伺服</h2>
+<p>脖子立在背的最前面，小伺服掛在脖子上面。</p>
+<div class="build">
+<div class="bstep" id="s5">
+  <div class="txt"><p>兩個灰色彎的四插銷接頭：每個有 2 根插銷朝下，插進白色長樑<b>從前面數第 2、4 個孔</b>（第 1、3 個孔裡已經有剛剛的黑色插銷）。</p><p>立起來的那一段要在<b>前面</b>，它的 2 根插銷朝<b>前</b>。</p></div>
+  <figure class="sheet shot"><img src="img/h-05.png" alt="第 5 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s6">
+  <div class="txt"><p>兩根白色 7 孔樑立起來，當脖子：<b>從下面數第 1、3 個孔</b>套在朝前的插銷上，壓到底。</p></div>
+  <figure class="sheet shot"><img src="img/h-06.png" alt="第 6 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s7">
+  <div class="txt"><p>從<b>後面</b>看。小伺服橫著放在兩根脖子的<b>後面</b>，白色的十字軸朝上。2 根黑色插銷從前面穿過脖子<b>最上面的孔</b>，插進伺服兩邊耳朵的孔。</p><p>伺服的線從後面垂下來。<b>先不要裝頭</b>，下一部分要先讓伺服回正。</p></div>
+  <figure class="sheet shot"><img src="img/h-07.png" alt="第 7 步組裝圖" loading="lazy"></figure>
+</div>
+</div>
+</section>
+<section id="program">
+<h2><span class="part-no">第 4 部分</span>接線，讓頭回正</h2>
+<div class="ports">
+  <div class="port"><span class="tag s">S2</span><span>小伺服（頭）</span></div>
+  <div class="port"><span class="tag j">J1</span><span>超音波感測器</span></div>
+  <div class="port"><span class="tag j">IIC</span><span>AI 鏡頭（3 個 IIC 插座都可以）</span></div>
+</div>
+<p class="muted">身體的線不用動：前馬達 M1、後馬達 M2、腰的灰色伺服 S1。超音波的線等第 9 步再插。</p>
+<div class="build"><div class="bstep"><div class="txt">
+<ol>
+  <li>把 <b>CAT-HEAD-TEST.hex</b>（家長會給你）拖進 MICROBIT 磁碟。</li>
+  <li>小伺服的線插 <b>S2</b>：方向跟旁邊腰的伺服（S1）一樣。</li>
+  <li>打開哪吒盒電源，等 2 秒：小伺服會轉到正中間，螢幕出現睡覺的臉。</li>
+  <li>關掉電源。<b>之後不要用手轉小伺服的十字軸。</b></li>
+</ol></div>
+<div class="txt"><div class="note warn"><strong>為什麼？</strong><p>跟腰一樣：伺服只記得「轉到幾度」。先讓它停在正中間再裝頭，頭朝正前方的時候伺服剛好在中間，往左、往右都轉得過去。</p></div></div>
+</div></div>
+</section>
+<section id="head">
+<h2><span class="part-no">第 5 部分</span>頭</h2>
+<p>頭先在桌上組好，再整個壓到小伺服上。</p>
+<div class="build">
+<div class="bstep" id="s8">
+  <div class="txt"><p>在桌上組頭，圖是從<b>後面</b>看。黑色十字孔接頭放在黃色 7 孔樑後面：<b>十字孔對準黃色樑正中間的孔</b>。接頭中間的圓孔：藍色長插銷<b>短的那頭</b>插進接頭，長的那頭穿過黃色樑。接頭最旁邊的圓孔：一根黑色插銷，插進黃色樑。</p><p>再從黃色樑的<b>前面</b>插一根黑色插銷：在正中間那個孔的另一邊、隔壁的孔。這樣前面會露出兩根插銷（一藍一黑），中間隔著正中間的孔。</p></div>
+  <figure class="sheet shot"><img src="img/h-08.png" alt="第 8 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s9">
+  <div class="txt"><p>超音波感測器底座的兩個孔，壓到前面露出來的兩根插銷上。先把一條線插進它的橘色插座（插座口朝下）。</p></div>
+  <figure class="sheet shot"><img src="img/h-09.png" alt="第 9 步組裝圖" loading="lazy"></figure>
+</div>
+<div class="bstep" id="s10">
+  <div class="txt"><p><b>先做完上面「讓頭回正」那一步。</b>把頭的十字孔壓到伺服的白色十字軸上：超音波朝<b>正前方</b>，跟鏡頭同一個方向。</p><p>壓到底就好，<b>不要用手轉頭</b>。</p></div>
+  <figure class="sheet shot"><img src="img/h-10.png" alt="第 10 步組裝圖" loading="lazy"></figure>
+</div>
+</div>
+<figure class="shot" style="max-width:420px"><img src="img/h-hero-look.png" alt="頭往左轉"><figcaption style="padding:6px 12px 10px">頭往左轉的樣子。</figcaption></figure>
+<div class="note warn"><strong>線要留鬆</strong><p>超音波的線會跟著頭轉。頭轉到最左和最右的時候，線都不能被拉緊，也不能勾到脖子。鏡頭的線從底座下面繞到旁邊，再往上接到哪吒盒。</p></div>
+</section>
+<section id="test">
+<h2><span class="part-no">第 6 部分</span>測試</h2>
+<p>貓放在桌上就可以測，腳不會動。</p>
+<div class="tbl"><table class="obs">
+<tr><th>做什麼</th><th>螢幕</th><th>應該看到</th><th>不對的話</th></tr>
+<tr><td>開機</td><td>睡覺的臉</td><td>頭朝正前方，腰是直的</td><td>頭歪一邊：改 <code>HEAD_CENTER</code>（一次加減 5）</td></tr>
+<tr><td>按 A</td><td>L</td><td>頭往<b>左</b>轉</td><td>往右轉的話：改 <code>HEAD_LEFT_SIGN</code> 為 -1</td></tr>
+<tr><td>再按 A 三次</td><td>I、R、I</td><td>回正、往右、回正</td><td></td></tr>
+<tr><td>按 B</td><td>一排排亮燈</td><td>10 秒內，手放在超音波前面：<b>越近亮的燈越少</b>。前面 1 公尺沒東西就全亮</td><td>一直全亮：檢查超音波的線有沒有插 J1</td></tr>
+<tr><td>按 A+B</td><td>兩個點</td><td>鏡頭的螢幕會亮。10 秒內把臉對著鏡頭（離 30～50 公分）：出現<b>愛心</b></td><td>出現叉叉：檢查鏡頭的線；鏡頭剛開機要等幾秒，再試一次</td></tr>
+</table></div>
+<p class="muted">改數字：把 hex 拖進 makecode.microbit.org，在「當啟動時」最上面找到那個名字，改完再下載。腰如果在身體測試時改過 <code>WAIST_CENTER</code>，這裡也要改成一樣的數字。</p>
+<h3>請回報</h3>
+<div class="tbl"><table>
+<tr><td><span class="cb"></span>每一步都裝得上去嗎？哪一步的孔對不上、插銷插不到底？</td></tr>
+<tr><td><span class="cb"></span>頭轉的時候，黃色樑會不會碰到脖子的頂端？</td></tr>
+<tr><td><span class="cb"></span>頭會不會自己掉下來、或是歪掉？</td></tr>
+<tr><td><span class="cb"></span>兩條線夠長嗎？頭轉到底會不會被線拉住？</td></tr>
+<tr><td><span class="cb"></span>按 B 量距離、按 A+B 看臉，都成功嗎？</td></tr>
+<tr><td><span class="cb"></span>裝了頭之後，用身體測試程式走走看：還走得穩嗎？</td></tr>
+<tr><td><span class="cb"></span>拍幾張照片（側面、前面）</td></tr>
+</table></div>
+</section>
+<section id="code">
+<h2><span class="part-no">附錄</span>程式（CAT-HEAD-TEST）</h2>
+<div class="codebar"><span class="muted">197 行，可以轉成積木。要加 nezha 和 PlanetX-AI 兩個擴充</span><button class="copy" id="copyBtn" type="button">複製程式</button></div>
+<pre class="code" id="codeBox">/**
+ * 走路貓 頭部測試
+ * 接線：小伺服（頭）→ S2　超音波 → J1　AI 鏡頭 → IIC（哪一個都可以）
+ *       身體不變：前馬達 M1、後馬達 M2、腰的灰色伺服 S1
+ * 需要的擴充：nezha、PlanetX-AI（把 hex 拖進 MakeCode 會自己帶進來）
+ *
+ * 按鍵：
+ *   開機　腰和頭都轉到正中間（裝頭之前，要先開機一次）
+ *   A　　頭：往左 → 回正 → 往右 → 回正（每按一次換下一個）
+ *   B　　量距離 10 秒：前面的東西越近，亮的燈越少
+ *   A+B　鏡頭：10 秒內看到臉就出現愛心，沒看到就出現叉叉
+ */
+
+// ================= 設定區：依照測試的結果修改 =================
+const WAIST_CENTER = 180     // 跟身體測試程式用同一個數字
+const HEAD_CENTER = 135      // 頭朝正前方時的伺服角度；頭歪一邊就調這個數字（一次加減 5）
+const HEAD_LEFT_SIGN = 1     // 第一次按 A 頭應該往「左」轉；如果往右轉，改成 -1
+const HEAD_TURN = 60         // 頭往左右各轉幾度
+const LENS_ADDRESS = 20      // AI 鏡頭在 IIC 上的號碼，不用改
+
+// 螢幕上的圖案
+const ICON_ASLEEP = images.iconImage(IconNames.Asleep)
+const ICON_HEART = images.iconImage(IconNames.Heart)
+const ICON_NO = images.iconImage(IconNames.No)
+const ICON_EYES = images.createImage(`
+    . . . . .
+    . # . # .
+    . . . . .
+    . . . . .
+    . . . . .
+    `)
+const TEXT_L = images.createImage(`
+    . # . . .
+    . # . . .
+    . # . . .
+    . # . . .
+    . # # # .
+    `)
+const TEXT_R = images.createImage(`
+    . # # # .
+    . # . . #
+    . # # # .
+    . # . # .
+    . # . . #
+    `)
+const TEXT_I = images.createImage(`
+    . . # . .
+    . . # . .
+    . . # . .
+    . . # . .
+    . . # . .
+    `)
+
+// 按鈕只「登記要做什麼」，真正的動作由最下面的主迴圈去做
+const ASK_NONE = 0
+const ASK_HEAD = 1
+const ASK_FAR = 2
+const ASK_LENS = 3
+let ask = ASK_NONE
+let busy = false
+let headStep = 0             // 0 正、1 左、2 正、3 右
+
+// ---------------- 頭 ----------------
+// rel：往左轉幾度（負的往右）
+function head(rel: number) {
+    neZha.setServoAngel(neZha.ServoTypeList._270, neZha.ServoList.S2, HEAD_CENTER + rel * HEAD_LEFT_SIGN)
+}
+
+function showHead() {
+    if (headStep == 1) TEXT_L.showImage(0, 0)
+    else if (headStep == 3) TEXT_R.showImage(0, 0)
+    else TEXT_I.showImage(0, 0)
+}
+
+// ---------------- 超音波（J1：P1 發出聲音、P8 聽回音） ----------------
+function pingCm(): number {
+    let d = echoUs() * 0.017
+    if (d &lt; 2 || d &gt; 200) return 200     // 沒有回音
+    return d
+}
+
+function trigger() {
+    pins.digitalWritePin(DigitalPin.P1, 0)
+    control.waitMicros(2)
+    pins.digitalWritePin(DigitalPin.P1, 1)
+    control.waitMicros(10)
+    pins.digitalWritePin(DigitalPin.P1, 0)
+}
+
+// 回音腳亮多久，聲音就來回飛了多久
+function echoUs(): number {
+    let t0 = input.runningTimeMicros()
+    while (pins.digitalReadPin(DigitalPin.P8) == 1) {      // 上一次的回音還沒結束，先等它
+        if (usSince(t0) &gt; 40000) return 0
+    }
+    trigger()
+    t0 = input.runningTimeMicros()
+    while (pins.digitalReadPin(DigitalPin.P8) == 0) {      // 等回音腳亮起來
+        if (usSince(t0) &gt; 5000) return 0
+    }
+    let start = input.runningTimeMicros()
+    while (pins.digitalReadPin(DigitalPin.P8) == 1) {      // 亮著的時間 = 聲音來回的時間
+        if (usSince(start) &gt; 25000) return 0
+    }
+    return usSince(start)
+}
+
+function usSince(t0: number): number {
+    let d = input.runningTimeMicros() - t0
+    if (d &lt; 0) return 99999
+    return d
+}
+
+// 10 秒內一直量：100 公分以上燈全亮，越近亮越少
+function showDistance() {
+    let t0 = input.runningTime()
+    while (input.runningTime() - t0 &lt; 10000) {
+        led.plotBarGraph(pingCm(), 100)
+        basic.pause(100)
+    }
+}
+
+// ---------------- AI 鏡頭 ----------------
+// 鏡頭開機要幾秒。最多等 10 秒，等到了回傳 true
+function lensReady(): boolean {
+    let t0 = input.runningTime()
+    let ready = false
+    while (!ready &amp;&amp; input.runningTime() - t0 &lt; 10000) {
+        if (pins.i2cReadNumber(LENS_ADDRESS, NumberFormat.Int8LE) != 0) ready = true
+        else basic.pause(200)
+    }
+    return ready
+}
+
+// 10 秒內看到臉回傳 true
+function lookForFace(): boolean {
+    PlanetX_AILens.switchfunc(PlanetX_AILens.FuncList.Face)
+    let t0 = input.runningTime()
+    let seen = false
+    while (!seen &amp;&amp; input.runningTime() - t0 &lt; 10000) {
+        PlanetX_AILens.cameraImage()
+        if (PlanetX_AILens.checkFace()) seen = true
+        else basic.pause(100)
+    }
+    return seen
+}
+
+function lensTest() {
+    ICON_EYES.showImage(0, 0)
+    if (lensReady() &amp;&amp; lookForFace()) ICON_HEART.showImage(0, 0)
+    else ICON_NO.showImage(0, 0)
+    basic.pause(2000)
+}
+
+input.onButtonPressed(Button.A, function () {
+    if (!busy) ask = ASK_HEAD
+})
+
+input.onButtonPressed(Button.B, function () {
+    if (!busy) ask = ASK_FAR
+})
+
+input.onButtonPressed(Button.AB, function () {
+    if (!busy) ask = ASK_LENS
+})
+
+pins.setPull(DigitalPin.P1, PinPullMode.PullNone)
+neZha.setServoAngel(neZha.ServoTypeList._360, neZha.ServoList.S1, WAIST_CENTER)
+head(0)
+ICON_ASLEEP.showImage(0, 0)
+
+basic.forever(function () {
+    if (ask == ASK_HEAD) {
+        ask = ASK_NONE
+        busy = true
+        headStep = (headStep + 1) % 4
+        if (headStep == 1) head(HEAD_TURN)
+        else if (headStep == 3) head(0 - HEAD_TURN)
+        else head(0)
+        showHead()
+        basic.pause(600)
+        busy = false
+    } else if (ask == ASK_FAR) {
+        ask = ASK_NONE
+        busy = true
+        showDistance()
+        ICON_ASLEEP.showImage(0, 0)
+        busy = false
+    } else if (ask == ASK_LENS) {
+        ask = ASK_NONE
+        busy = true
+        lensTest()
+        ICON_ASLEEP.showImage(0, 0)
+        busy = false
+    }
+    basic.pause(20)
+})
+</pre>
+<script>{const b=document.getElementById('copyBtn');b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('codeBox').textContent);b.textContent='已複製'}catch(e){b.textContent='請手動選取複製'}setTimeout(()=>{b.textContent='複製程式'},2500)})}</script>
+</section>
+<section id="grownup">
+<h2><span class="part-no">給大人</span>還不知道的事</h2>
+<p>頭和胸口是照 3D 模型畫的，<b>還沒有實際組過</b>。鏡頭的裝法跟官方「AI 配件包」教案一樣（底座卡在 U 形框開口、兩根插銷從鏡頭那一面插進去）。只有實際組起來才知道的：</p>
+<ul>
+  <li>小伺服的尺寸（耳朵孔的高度、頂面高度、十字軸長度）是從同款外殼的官方照片量的，不是量實物。設計上頭轉動時離脖子頂端有 9 mm，如果實際會碰到，請回報。</li>
+  <li>AI 鏡頭機身的厚度也是從官方圖估的。它前後都留了空間，但如果碰到脖子或白色樑，請拍照。</li>
+  <li>頭只靠小伺服上面那一小段十字軸（大約 6 mm）插著，撞到東西可能會掉。</li>
+  <li>小伺服只靠 2 根插銷掛在脖子上；脖子各靠 2 根插銷立著。走路晃得厲害的話可能會鬆。</li>
+  <li>小伺服耳朵的孔如果也只能插半格（紅色馬達和灰色伺服就是這樣），插銷會凸出來，請回報。</li>
+  <li>超音波離地大約 18 公分。比 10 公分矮的東西（拖鞋、門檻），靠近之後超音波看不到。</li>
+  <li>裝好之後全高大約 19 公分，最前面是胸口的 U 形框，比前腳多伸出 1 公分左右。</li>
+  <li>這份先附<b>測試程式</b>（頭、距離、鏡頭各測一次）。測試都過了，再換上會自己逛的貓程式。</li>
+</ul>
+</section>
+</div>
+</body>
+</html>
